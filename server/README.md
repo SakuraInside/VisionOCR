@@ -1,0 +1,57 @@
+# VisionOCR API Server
+
+This is the backend API server for VisionOCR that provides PostgreSQL database integration.
+
+## Setup
+
+1. Install dependencies:
+```bash
+npm install
+```
+
+2. Create a `.env` file based on `.env.example`:
+```bash
+cp .env.example .env
+```
+
+3. Configure your PostgreSQL connection in `.env`:
+```
+DATABASE_URL=postgresql://username:password@localhost:5432/database_name
+PORT=3001
+```
+
+4. Make sure PostgreSQL is running and the database exists.
+
+5. Start the server:
+```bash
+npm start
+```
+
+For development with auto-restart:
+```bash
+npm run dev
+```
+
+## API Endpoints
+
+- `GET /api/health` - Check server and database health
+- `POST /api/ocr-results` - Save OCR result
+- `GET /api/ocr-results` - Get OCR results (query param: limit)
+- `DELETE /api/ocr-results/:id` - Delete OCR result by ID
+- `GET /api/export/sql` - Export all data as SQL dump
+
+## Database Schema
+
+The server automatically creates the `ocr_results` table with the following structure:
+
+```sql
+CREATE TABLE ocr_results (
+    id UUID PRIMARY KEY,
+    timestamp TEXT,
+    detected_text TEXT,
+    object_description TEXT,
+    confidence DOUBLE PRECISION,
+    image_url TEXT,
+    bounding_box JSONB
+);
+```

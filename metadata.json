@@ -1,0 +1,9 @@
+
+{
+  "name": "VisionOCR Hub",
+  "description": "Industrial-grade character recognition system that detects text on randomly positioned objects using Gemini Vision and integrates with camera streams.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
