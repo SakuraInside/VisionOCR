@@ -1,0 +1,7 @@
+easyocr
+fastapi
+uvicorn[standard]
+pillow
+numpy
+pydantic
+opencv-python-headless

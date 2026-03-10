@@ -1,0 +1,4 @@
+easyocr
+flask
+flask-cors
+Pillow
