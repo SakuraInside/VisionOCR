@@ -10,7 +10,7 @@ const API_BASE = 'http://127.0.0.1:3001/api';
 
 function formatError(msg: string): string {
   const m = msg.toLowerCase();
-  if (m.includes('econnrefused') || m.includes('enotfound')) return 'PostgreSQL недоступен. Проверьте, что сервер запущен на localhost:5432.';
+  if (m.includes('econnrefused') || m.includes('enotfound')) return 'API недоступен. Выполните: npm install && cd server && npm install, затем перезапустите приложение.';
   if (m.includes('password') || m.includes('authentication')) return 'Неверный логин или пароль.';
   if (m.includes('does not exist') || m.includes('database')) return 'База данных не существует. Создайте: CREATE DATABASE vision_db;';
   if (m.includes('configure first') || m.includes('not configured')) return 'Введите строку подключения и нажмите «Проверить».';
@@ -19,9 +19,14 @@ function formatError(msg: string): string {
 
 class DatabaseService {
   private endpoint: string = '';
+  private userId: string | null = null;
 
   configure(connectionString: string) {
     this.endpoint = (connectionString || '').trim();
+  }
+
+  setUserId(userId: string | null) {
+    this.userId = userId;
   }
 
   async testConnection(): Promise<DatabaseStatus> {
@@ -56,6 +61,7 @@ class DatabaseService {
     try {
       const res = await axios.post(`${API_BASE}/ocr-results`, {
         id: result.id,
+        user_id: this.userId,
         timestamp: result.timestamp,
         detected_text: result.detectedText,
         object_description: result.objectDescription,
@@ -72,7 +78,9 @@ class DatabaseService {
   async getRecognitionResults(limit: number = 100): Promise<RecognitionResult[]> {
     if (!this.endpoint) return [];
     try {
-      const res = await axios.get(`${API_BASE}/ocr-results`, { params: { limit }, timeout: 10000 });
+      const params: Record<string, string | number> = { limit };
+      if (this.userId) params.userId = this.userId;
+      const res = await axios.get(`${API_BASE}/ocr-results`, { params, timeout: 10000 });
       const rows = res.data || [];
       return rows.map((item: any) => ({
         id: item.id,
@@ -93,7 +101,8 @@ class DatabaseService {
   async deleteRecognitionResult(id: string): Promise<boolean> {
     if (!this.endpoint) return false;
     try {
-      const res = await axios.delete(`${API_BASE}/ocr-results/${id}`, { timeout: 5000 });
+      const params = this.userId ? { userId: this.userId } : undefined;
+      const res = await axios.delete(`${API_BASE}/ocr-results/${id}`, { params, timeout: 5000 });
       return res.status === 200;
     } catch {
       return false;
@@ -101,7 +110,8 @@ class DatabaseService {
   }
 
   async exportToSQL(): Promise<string> {
-    const res = await axios.get(`${API_BASE}/export/sql`, { timeout: 15000 });
+    const params = this.userId ? { userId: this.userId } : undefined;
+    const res = await axios.get(`${API_BASE}/export/sql`, { params, timeout: 15000 });
     return res.data;
   }
 }

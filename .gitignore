@@ -62,12 +62,13 @@ env/
 *.sqlite
 server/ocr_models/
 
+# SMTP credentials (создаётся через Settings)
+server/smtp-config.json
+
+# Вложенная копия проекта (не коммитить)
+VisionOCR-master/
+
 # Electron / IDE
 .cursor/
 *.asar
 metadata.json
-
-# Database / models (локальные данные)
-*.db
-*.sqlite
-server/ocr_models/

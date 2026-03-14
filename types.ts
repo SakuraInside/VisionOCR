@@ -31,6 +31,12 @@ export interface AppSettings {
   dbEndpoint: string;
   autoScanInterval: number;
   autoScanEnabled: boolean;
+  smtpHost: string;
+  smtpPort: number;
+  smtpSecure: boolean;
+  smtpUser: string;
+  smtpPassword: string;
+  smtpFrom: string;
 }
 
 export interface OcrWord {

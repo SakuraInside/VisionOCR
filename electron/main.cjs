@@ -1,29 +1,90 @@
-const { app, BrowserWindow, session } = require('electron');
+const { app, BrowserWindow, session, ipcMain } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const { spawn } = require('child_process');
 
 let mainWindow;
 let ocrProcess = null;
-let apiServer = null;
+let apiProcess = null;
 
-async function startApiServer() {
+// Logs: buffer + file writer
+const logsBuffer = [];
+const MAX_BUFFER = 2000;
+function getLogsDir() {
+  return app.isPackaged
+    ? path.join(path.dirname(app.getAppPath()), 'logs')
+    : path.join(__dirname, '..', 'logs');
+}
+
+function ensureLogsDir() {
+  const dir = getLogsDir();
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+}
+
+function addLog(source, type, raw) {
+  const line = raw.toString().trim();
+  if (!line) return;
+  const entry = {
+    time: new Date().toISOString(),
+    source,
+    type,
+    text: line,
+  };
+  logsBuffer.push(entry);
+  if (logsBuffer.length > MAX_BUFFER) logsBuffer.shift();
+  mainWindow?.webContents?.send('logs:line', entry);
+  const prefix = `[${entry.time}] [${source}] `;
+  const fileLine = prefix + line + '\n';
   try {
-    let mod;
-    if (app.isPackaged && app.getAppPath().includes('app.asar')) {
-      mod = require(path.join(path.dirname(app.getAppPath()), 'app.asar.unpacked', 'server', 'server.js'));
-    } else {
-      mod = require(path.join(__dirname, '..', 'server', 'server.js'));
-    }
-    apiServer = await mod.startServer(3001);
-  } catch (err) {
-    console.error('[API] Failed to start:', err.message);
+    ensureLogsDir();
+    const logFile = path.join(getLogsDir(), `${source.toLowerCase()}.log`);
+    fs.appendFileSync(logFile, fileLine, 'utf8');
+  } catch (e) {
+    console.error('[Logs] write failed:', e.message);
   }
 }
 
+function startApiServer() {
+  const serverDir = app.isPackaged && app.getAppPath().includes('app.asar')
+    ? path.join(path.dirname(app.getAppPath()), 'app.asar.unpacked', 'server')
+    : path.join(__dirname, '..', 'server');
+
+  const serverJs = path.join(serverDir, 'server.js');
+
+  const nodePath = process.platform === 'win32' ? 'node.exe' : 'node';
+  const proc = require('child_process').spawn(
+    nodePath,
+    [serverJs],
+    {
+      cwd: serverDir,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+      env: { ...process.env, PORT: '3001' },
+    }
+  );
+
+  proc.stdout.on('data', (d) => {
+    const s = d.toString().trim();
+    if (s) { console.log(`[API] ${s}`); addLog('API', 'stdout', d); }
+  });
+  proc.stderr.on('data', (d) => {
+    const s = d.toString().trim();
+    if (s) { console.error(`[API] ${s}`); addLog('API', 'stderr', d); }
+  });
+  proc.on('exit', (code) => {
+    apiProcess = null;
+    if (code) console.error('[API] Process exited:', code);
+  });
+  proc.on('error', (err) => console.error('[API] Spawn failed:', err.message));
+
+  apiProcess = proc;
+  console.log('[API] Starting on port 3001...');
+}
+
 function stopApiServer() {
-  if (apiServer) {
-    apiServer.close();
-    apiServer = null;
+  if (apiProcess) {
+    apiProcess.kill();
+    apiProcess = null;
   }
 }
 
@@ -49,20 +110,39 @@ function startOcrServer() {
     return proc;
   };
 
-  const tryPy = (cmd, args) => {
+  const trySpawn = (cmd, args) => {
     const proc = spawn(cmd, args, spawnOpts);
-    proc.on('error', (err) => {
-      console.error('[OCR] Failed:', err.message);
-      if (process.platform === 'win32' && cmd === 'python') {
-        const p2 = spawn('py', ['-3', scriptPath], spawnOpts);
-        p2.on('error', (e2) => console.error('[OCR] py -3 also failed:', e2.message));
-        ocrProcess = attachHandlers(p2);
-      }
+    proc.stdout.on('data', (d) => {
+      const s = d.toString().trim();
+      if (s) { console.log(`[OCR] ${s}`); addLog('OCR', 'stdout', d); }
     });
-    ocrProcess = attachHandlers(proc);
+    proc.stderr.on('data', (d) => {
+      const s = d.toString().trim();
+      if (s) { console.error(`[OCR] ${s}`); addLog('OCR', 'stderr', d); }
+    });
+    proc.on('exit', (code) => { ocrProcess = null; if (code) console.error('[OCR] Process exited:', code); });
+    proc.on('error', (err) => {
+      console.error(`[OCR] ${cmd} failed:`, err.message);
+      return false;
+    });
+    ocrProcess = proc;
+    return true;
   };
 
-  tryPy('python', [scriptPath]);
+  // Windows: py -3 often works when python doesn't
+  const cmds = process.platform === 'win32'
+    ? [['py', ['-3', scriptPath]], ['python', [scriptPath]], ['python3', [scriptPath]]]
+    : [['python3', [scriptPath]], ['python', [scriptPath]]];
+
+  for (const [cmd, args] of cmds) {
+    try {
+      const ok = trySpawn(cmd, args);
+      if (ok) { console.log(`[OCR] Started with ${cmd}`); break; }
+    } catch (_) {}
+  }
+  if (!ocrProcess) {
+    console.error('[OCR] Python not found. Run manually: cd ocr-server && python ocr_server.py');
+  }
 }
 
 function stopOcrServer() {
@@ -83,6 +163,7 @@ function createWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       webSecurity: false,
+      preload: path.join(__dirname, 'preload.cjs'),
     },
     autoHideMenuBar: true,
     backgroundColor: '#0f172a',
@@ -94,6 +175,13 @@ function createWindow() {
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+
+  // DevTools: F12 или Ctrl+Shift+I
+  mainWindow.webContents.on('before-input-event', (_, input) => {
+    if (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i')) {
+      mainWindow.webContents.toggleDevTools();
+    }
+  });
 }
 
 app.whenReady().then(async () => {
@@ -103,8 +191,31 @@ app.whenReady().then(async () => {
     callback({ responseHeaders: headers });
   });
 
-  await startApiServer();
+  // IPC for logs
+  ipcMain.handle('logs:get', () => Promise.resolve([...logsBuffer]));
+  ipcMain.handle('logs:list-files', () => {
+    try {
+      ensureLogsDir();
+      const files = fs.readdirSync(getLogsDir()).filter(f => f.endsWith('.log')).sort().reverse();
+      return Promise.resolve(files);
+    } catch (e) {
+      return Promise.resolve([]);
+    }
+  });
+  ipcMain.handle('logs:read', (_, filename) => {
+    try {
+      const p = path.join(getLogsDir(), filename);
+      if (!path.resolve(p).startsWith(path.resolve(getLogsDir()))) return Promise.resolve('');
+      return Promise.resolve(fs.readFileSync(p, 'utf8'));
+    } catch (e) {
+      return Promise.resolve('');
+    }
+  });
+  ipcMain.handle('logs:dir', () => Promise.resolve(getLogsDir()));
+
+  startApiServer();
   startOcrServer();
+  await new Promise(r => setTimeout(r, 1500));
   createWindow();
 });
 

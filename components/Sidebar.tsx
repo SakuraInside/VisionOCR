@@ -1,17 +1,20 @@
 
 import React from 'react';
 import { useAppContext } from '../contexts/AppContext';
+import { useAuth } from '../contexts/AuthContext';
 
 interface SidebarProps {
   activeTab: string;
-  setActiveTab: (tab: 'dashboard' | 'history' | 'settings') => void;
+  setActiveTab: (tab: 'dashboard' | 'history' | 'settings' | 'logs') => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
   const { databaseStatus, settings } = useAppContext();
+  const { user, isGuest, logout } = useAuth();
   const navItems = [
     { id: 'dashboard', icon: 'fa-video', label: 'Live Monitor' },
     { id: 'history', icon: 'fa-database', label: 'Recognition Log' },
+    { id: 'logs', icon: 'fa-terminal', label: 'Logs' },
     { id: 'settings', icon: 'fa-cog', label: 'Configuration' },
   ];
 
@@ -43,7 +46,16 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
         ))}
       </nav>
 
-      <div className="p-4 border-t border-slate-700">
+      <div className="p-4 border-t border-slate-700 space-y-3">
+        {(user || isGuest) && (
+          <button
+            onClick={logout}
+            className="w-full flex items-center justify-center gap-2 py-2.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all text-sm font-medium"
+          >
+            <i className="fas fa-sign-out-alt"></i>
+            {user ? `Выйти (${user.username})` : 'Выйти (гость)'}
+          </button>
+        )}
         <div className="bg-slate-900/50 p-4 rounded-xl border border-slate-700">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-slate-500 uppercase font-bold tracking-wider">System Status</span>

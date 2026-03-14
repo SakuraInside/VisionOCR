@@ -1,3 +1,12 @@
+#КАК ВЫГРУЖАТЬ ИЗМЕНЕНИЯ
+1 - создать новый терминал
+2 - git init
+3 - git add .
+4 - git commit -m "текст внесенных изменений"
+5 - git remote add origin https://github.com/SakuraInside/VisionOCR.git
+6 - git branch -M main
+7 - git push -u origin main(если выдаст ошибку вставляй то что после слеша)/git push origin main --force
+
 # VisionOCR Hub
 
 Система промышленного уровня для распознавания символов на объектах, расположенных произвольным образом. Проект объединяет возможности локального OCR (Tesseract.js) с гибким управлением видеопотоками и поддержкой PostgreSQL базы данных.

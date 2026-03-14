@@ -1,9 +1,15 @@
 
-import React, { useRef } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import Sidebar from './components/Sidebar';
+import LoginView from './components/LoginView';
+import { useAuth } from './contexts/AuthContext';
+import { databaseService } from './services/databaseService';
+import { authService } from './services/authService';
 import CameraView, { CameraViewHandle } from './components/CameraView';
+import LogsView from './components/LogsView';
 import { AppProvider, useAppContext } from './contexts/AppContext';
 import { CameraSource } from './types';
+import SmtpSaveButton from './components/SmtpSaveButton';
 
 const AppContent: React.FC = () => {
   const {
@@ -65,10 +71,21 @@ const AppContent: React.FC = () => {
               </h3>
               <div className="h-4 w-[1px] bg-slate-700"></div>
               {ocrServerAvailable === false && (
-                <span className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold">
-                  <i className="fas fa-exclamation-triangle"></i>
-                  OCR сервер недоступен
-                </span>
+                <div className="flex flex-col gap-2">
+                  <span className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold">
+                    <i className="fas fa-exclamation-triangle"></i>
+                    OCR сервер недоступен
+                  </span>
+                  <details className="text-xs text-slate-400">
+                    <summary className="cursor-pointer hover:text-amber-400">Как включить OCR</summary>
+                    <ul className="mt-2 space-y-1 list-disc pl-4 max-w-md">
+                      <li>Откройте терминал в папке проекта</li>
+                      <li>Установите зависимости: <code className="bg-slate-800 px-1 rounded">cd ocr-server; pip install -r requirements.txt</code></li>
+                      <li>Запустите OCR вручную: <code className="bg-slate-800 px-1 rounded">npm run start:ocr</code></li>
+                      <li>Перезапустите приложение и нажмите «Проверить»</li>
+                    </ul>
+                  </details>
+                </div>
               )}
               {ocrServerAvailable === true && (
                 <span className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
@@ -232,7 +249,7 @@ const AppContent: React.FC = () => {
   );
 
   const renderSettings = () => (
-    <div className="p-8 max-w-4xl mx-auto h-full overflow-y-auto pb-20">
+    <div className="p-8 max-w-4xl mx-auto w-full min-h-[600px] pb-20 bg-slate-900">
       <h2 className="text-3xl font-bold text-white mb-8">System Configuration</h2>
       
       <div className="space-y-8">
@@ -384,6 +401,145 @@ const AppContent: React.FC = () => {
 
         <section className="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-lg">
           <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
+            <i className="fas fa-robot text-indigo-400"></i>
+            OCR (EasyOCR)
+          </h3>
+          <div className="flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-700 mb-4">
+            <div>
+              <p className="font-bold">Сервер распознавания</p>
+              <p className={`text-sm ${ocrServerAvailable ? 'text-emerald-400' : ocrServerAvailable === false ? 'text-amber-400' : 'text-slate-500'}`}>
+                {ocrServerAvailable === true ? 'Подключено (порт 5555)' : ocrServerAvailable === false ? 'Недоступен' : 'Проверка...'}
+              </p>
+            </div>
+            <button
+              onClick={refreshOcrStatus}
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-2 transition-all"
+            >
+              <i className="fas fa-sync-alt text-sm"></i>
+              Проверить
+            </button>
+          </div>
+          {ocrServerAvailable === false && (
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-sm text-amber-200/90 space-y-2">
+              <p className="font-bold">Как запустить OCR вручную:</p>
+              <ol className="list-decimal pl-4 space-y-1 text-amber-200/80">
+                <li>Откройте терминал в папке проекта</li>
+                <li>Выполните: <code className="bg-slate-900 px-1 rounded">cd ocr-server</code></li>
+                <li>Установите зависимости: <code className="bg-slate-900 px-1 rounded">pip install -r requirements.txt</code></li>
+                <li>Запустите: <code className="bg-slate-900 px-1 rounded">python ocr_server.py</code> или <code className="bg-slate-900 px-1 rounded">run.bat</code></li>
+                <li>Нажмите «Проверить» выше после запуска</li>
+              </ol>
+            </div>
+          )}
+        </section>
+
+        <section className="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-lg">
+          <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
+            <i className="fas fa-search text-indigo-400"></i>
+            OCR (EasyOCR)
+          </h3>
+          <div className="flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-700">
+            <div>
+              <p className="font-bold">Статус</p>
+              <p className={`text-sm ${ocrServerAvailable ? 'text-emerald-400' : 'text-amber-400'}`}>
+                {ocrServerAvailable === true ? 'Сервер доступен (порт 5555)' : ocrServerAvailable === false ? 'Сервер недоступен' : 'Проверка...'}
+              </p>
+            </div>
+            <button
+              onClick={refreshOcrStatus}
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold flex items-center gap-2 transition-all"
+            >
+              <i className="fas fa-sync-alt text-sm"></i>
+              Проверить
+            </button>
+          </div>
+          {ocrServerAvailable === false && (
+            <div className="mt-4 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-sm text-amber-200 space-y-2">
+              <p className="font-bold">Как запустить OCR вручную:</p>
+              <ol className="list-decimal pl-4 space-y-1 text-xs">
+                <li>Установите Python 3.8+ и зависимости: <code className="bg-slate-800 px-1 rounded">cd ocr-server && pip install -r requirements.txt</code></li>
+                <li>Откройте новый терминал и выполните: <code className="bg-slate-800 px-1 rounded">npm run start:ocr</code></li>
+                <li>Либо запустите <code className="bg-slate-800 px-1 rounded">ocr-server\run.bat</code></li>
+                <li>Нажмите «Проверить» выше, когда сервер запустится</li>
+              </ol>
+            </div>
+          )}
+        </section>
+
+        <section className="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-lg">
+          <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
+            <i className="fas fa-envelope text-indigo-400"></i>
+            SMTP (отправка кода восстановления)
+          </h3>
+          <div className="space-y-4">
+            <p className="text-sm text-slate-400">Настройте SMTP для отправки кода восстановления пароля на почту. Gmail: укажите хост smtp.gmail.com, порт 587, включите «Приложения с паролем».</p>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-bold text-slate-400 block mb-2">Хост</label>
+                <input
+                  type="text"
+                  value={settings.smtpHost}
+                  onChange={(e) => setSettings({ ...settings, smtpHost: e.target.value })}
+                  placeholder="smtp.gmail.com"
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 text-sm"
+                />
+              </div>
+              <div>
+                <label className="text-sm font-bold text-slate-400 block mb-2">Порт</label>
+                <input
+                  type="number"
+                  value={settings.smtpPort}
+                  onChange={(e) => setSettings({ ...settings, smtpPort: parseInt(e.target.value) || 587 })}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="smtpSecure"
+                checked={settings.smtpSecure}
+                onChange={(e) => setSettings({ ...settings, smtpSecure: e.target.checked })}
+                className="rounded accent-indigo-500"
+              />
+              <label htmlFor="smtpSecure" className="text-sm text-slate-400">SSL/TLS (порт 465)</label>
+            </div>
+            <div>
+              <label className="text-sm font-bold text-slate-400 block mb-2">Логин (email)</label>
+              <input
+                type="text"
+                value={settings.smtpUser}
+                onChange={(e) => setSettings({ ...settings, smtpUser: e.target.value })}
+                placeholder="user@gmail.com"
+                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-bold text-slate-400 block mb-2">Пароль</label>
+              <input
+                type="password"
+                value={settings.smtpPassword}
+                onChange={(e) => setSettings({ ...settings, smtpPassword: e.target.value })}
+                placeholder="••••••••"
+                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-bold text-slate-400 block mb-2">Отправитель (откуда)</label>
+              <input
+                type="text"
+                value={settings.smtpFrom}
+                onChange={(e) => setSettings({ ...settings, smtpFrom: e.target.value })}
+                placeholder="VisionOCR &lt;user@gmail.com&gt;"
+                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 text-sm"
+              />
+            </div>
+            <SmtpSaveButton settings={settings} />
+          </div>
+        </section>
+
+        <section className="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-lg">
+          <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
             <i className="fas fa-database text-indigo-400"></i>
             PostgreSQL
           </h3>
@@ -437,10 +593,11 @@ const AppContent: React.FC = () => {
   return (
     <div className="flex h-screen bg-slate-900 text-slate-100 font-sans selection:bg-indigo-500/30">
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-      <main className="flex-1 flex flex-col overflow-hidden relative">
-        <div className="flex-1 overflow-hidden">
+      <main className="flex-1 min-w-0 relative flex flex-col">
+        <div className="absolute inset-0 overflow-y-auto overflow-x-hidden">
           {activeTab === 'dashboard' && renderDashboard()}
           {activeTab === 'history' && renderHistory()}
+          {activeTab === 'logs' && <LogsView />}
           {activeTab === 'settings' && renderSettings()}
         </div>
       </main>
@@ -549,6 +706,16 @@ const AppContent: React.FC = () => {
 };
 
 const App: React.FC = () => {
+  const { isAuthenticated, user } = useAuth();
+
+  useEffect(() => {
+    databaseService.setUserId(user?.isAdmin ? null : (user?.id ?? null));
+  }, [user?.id, user?.isAdmin]);
+
+  if (!isAuthenticated) {
+    return <LoginView />;
+  }
+
   return (
     <AppProvider>
       <AppContent />

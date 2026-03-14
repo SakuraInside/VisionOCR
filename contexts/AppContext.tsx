@@ -11,12 +11,18 @@ const DEFAULT_SETTINGS: AppSettings = {
   phoneCameraAddress: '192.168.0.107:8080',
   dbEndpoint: 'postgresql://admin:password@localhost:5432/vision_db',
   autoScanInterval: 5,
-  autoScanEnabled: false
+  autoScanEnabled: false,
+  smtpHost: '',
+  smtpPort: 587,
+  smtpSecure: false,
+  smtpUser: '',
+  smtpPassword: '',
+  smtpFrom: '',
 };
 
 interface AppContextType {
   // State
-  activeTab: 'dashboard' | 'history' | 'settings';
+  activeTab: 'dashboard' | 'history' | 'settings' | 'logs';
   settings: AppSettings;
   history: RecognitionResult[];
   isProcessing: boolean;
@@ -28,7 +34,7 @@ interface AppContextType {
   ocrServerAvailable: boolean | null;
 
   // Actions
-  setActiveTab: (tab: 'dashboard' | 'history' | 'settings') => void;
+  setActiveTab: (tab: 'dashboard' | 'history' | 'settings' | 'logs') => void;
   setSettings: (settings: AppSettings) => void;
   setHistory: (history: RecognitionResult[]) => void;
   setIsProcessing: (processing: boolean) => void;
@@ -66,7 +72,7 @@ interface AppProviderProps {
 }
 
 export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'history' | 'settings'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'history' | 'settings' | 'logs'>('dashboard');
   const [settings, setSettings] = useState<AppSettings>(() => {
     const saved = localStorage.getItem('ocr_settings');
     return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
@@ -91,15 +97,25 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   }, [settings]);
 
   useEffect(() => {
-    (async () => {
+    let cancelled = false;
+    const check = async () => {
       const { checkOcrServer } = await import('../services/ocrService');
-      setOcrServerAvailable(await checkOcrServer());
-    })();
-    const t = setInterval(async () => {
-      const { checkOcrServer } = await import('../services/ocrService');
-      setOcrServerAvailable(await checkOcrServer());
-    }, 15000);
-    return () => clearInterval(t);
+      const ok = await checkOcrServer();
+      if (!cancelled) setOcrServerAvailable(ok);
+    };
+    // Первая проверка через 5 сек (OCR серверу нужно время на запуск)
+    const t1 = setTimeout(check, 5000);
+    // Повторные проверки в первые 30 сек
+    const t2 = setTimeout(check, 12000);
+    const t3 = setTimeout(check, 25000);
+    const t = setInterval(check, 15000);
+    return () => {
+      cancelled = true;
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      clearInterval(t);
+    };
   }, []);
 
   useEffect(() => {

@@ -2,9 +2,61 @@ const express = require('express');
 const { Client } = require('pg');
 const cors = require('cors');
 const bcrypt = require('bcrypt');
+const nodemailer = require('nodemailer');
+const path = require('path');
+const fs = require('fs');
 require('dotenv').config();
 
 const SALT_ROUNDS = 10;
+
+// SMTP config (from env or runtime configure API)
+let smtpConfig = null;
+const SMTP_CONFIG_FILE = path.join(__dirname, 'smtp-config.json');
+
+function loadSmtpConfig() {
+  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD) {
+    smtpConfig = {
+      host: process.env.SMTP_HOST,
+      port: parseInt(process.env.SMTP_PORT || '587', 10),
+      secure: process.env.SMTP_SECURE === 'true',
+      user: process.env.SMTP_USER,
+      password: process.env.SMTP_PASSWORD,
+      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    };
+    return;
+  }
+  try {
+    if (fs.existsSync(SMTP_CONFIG_FILE)) {
+      const data = JSON.parse(fs.readFileSync(SMTP_CONFIG_FILE, 'utf8'));
+      if (data.host && data.user && data.password) smtpConfig = data;
+    }
+  } catch (_) {}
+}
+
+loadSmtpConfig();
+
+async function sendResetEmail(to, code) {
+  if (!smtpConfig) return false;
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtpConfig.host,
+      port: smtpConfig.port,
+      secure: smtpConfig.secure,
+      auth: { user: smtpConfig.user, pass: smtpConfig.password },
+    });
+    await transporter.sendMail({
+      from: smtpConfig.from,
+      to,
+      subject: 'VisionOCR Hub — код восстановления пароля',
+      text: `Ваш код для восстановления пароля: ${code}\n\nКод действует 10 минут.\n\nЕсли вы не запрашивали восстановление, проигнорируйте это письмо.`,
+      html: `<p>Ваш код для восстановления пароля: <strong>${code}</strong></p><p>Код действует 10 минут.</p><p>Если вы не запрашивали восстановление, проигнорируйте это письмо.</p>`,
+    });
+    return true;
+  } catch (e) {
+    console.error('SMTP send error:', e.message);
+    return false;
+  }
+}
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -31,13 +83,38 @@ async function connectToDatabase(connectionString) {
     await client.query(`
       CREATE TABLE IF NOT EXISTS users (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-        email VARCHAR(255) NOT NULL UNIQUE,
+        username VARCHAR(100) NOT NULL UNIQUE,
         password_hash VARCHAR(255) NOT NULL,
         created_at TIMESTAMPTZ DEFAULT NOW(),
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
+    try {
+      await client.query(`ALTER TABLE users ADD COLUMN username VARCHAR(100) UNIQUE`);
+    } catch (e) {
+      if (!e.message?.includes('already exists')) throw e;
+    }
+    try {
+      await client.query(`ALTER TABLE users ADD COLUMN email VARCHAR(255) UNIQUE`);
+    } catch (e) {
+      if (!e.message?.includes('already exists')) throw e;
+    }
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)`);
     await client.query(`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`);
+    try {
+      await client.query(`ALTER TABLE users ADD COLUMN admin BOOLEAN DEFAULT FALSE`);
+    } catch (e) {
+      if (!e.message?.includes('already exists')) throw e;
+    }
+    try {
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS password_resets (
+          email VARCHAR(255) PRIMARY KEY,
+          code VARCHAR(10) NOT NULL,
+          expires_at TIMESTAMPTZ NOT NULL
+        )
+      `);
+    } catch (_) {}
 
     await client.query(`
       CREATE TABLE IF NOT EXISTS ocr_results (
@@ -98,6 +175,36 @@ app.post('/api/configure', async (req, res) => {
   }
 });
 
+// SMTP configuration (for password reset emails)
+app.post('/api/configure-smtp', async (req, res) => {
+  try {
+    const { host, port, secure, user, password, from } = req.body;
+    if (!host || !user || !password) {
+      return res.status(400).json({ success: false, error: 'host, user и password обязательны' });
+    }
+    smtpConfig = {
+      host: String(host).trim(),
+      port: parseInt(port || '587', 10),
+      secure: !!secure,
+      user: String(user).trim(),
+      password: String(password).trim(),
+      from: from ? String(from).trim() : String(user).trim(),
+    };
+    try {
+      fs.writeFileSync(SMTP_CONFIG_FILE, JSON.stringify({ ...smtpConfig, password: smtpConfig.password }, null, 2), 'utf8');
+    } catch (e) {
+      console.warn('Could not save SMTP config to file:', e.message);
+    }
+    res.json({ success: true, message: 'SMTP настроен' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+app.get('/api/smtp-status', (req, res) => {
+  res.json({ configured: !!smtpConfig });
+});
+
 // --- Auth Routes (регистрация и логин) ---
 
 app.post('/api/auth/register', async (req, res) => {
@@ -109,38 +216,32 @@ app.post('/api/auth/register', async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password are required' });
+      return res.status(400).json({ error: 'Почта и пароль обязательны' });
     }
 
     const emailTrimmed = String(email).trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) {
-      return res.status(400).json({ error: 'Invalid email format' });
+      return res.status(400).json({ error: 'Некорректный формат электронной почты' });
     }
-
     if (password.length < 6) {
-      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+      return res.status(400).json({ error: 'Пароль должен быть не менее 6 символов' });
     }
 
-    const existingUser = await dbClient.query(
-      'SELECT id FROM users WHERE email = $1',
-      [emailTrimmed]
-    );
-
-    if (existingUser.rows.length > 0) {
-      return res.status(409).json({ error: 'User with this email already exists' });
+    const existingByEmail = await dbClient.query('SELECT id FROM users WHERE LOWER(email) = $1', [emailTrimmed]);
+    if (existingByEmail.rows.length > 0) {
+      return res.status(409).json({ error: 'Пользователь с такой почтой уже зарегистрирован' });
     }
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-
+    const username = 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     const result = await dbClient.query(
-      `INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email, created_at`,
-      [emailTrimmed, passwordHash]
+      `INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, created_at`,
+      [username, emailTrimmed, passwordHash]
     );
-
     const user = result.rows[0];
     res.status(201).json({
       message: 'User registered successfully',
-      user: { id: user.id, email: user.email, createdAt: user.created_at }
+      user: { id: user.id, username: user.username, createdAt: user.created_at }
     });
   } catch (error) {
     console.error('Registration error:', error);
@@ -157,34 +258,137 @@ app.post('/api/auth/login', async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password are required' });
+      return res.status(400).json({ error: 'Почта и пароль обязательны' });
     }
 
-    const emailTrimmed = String(email).trim().toLowerCase();
+    const input = String(email).trim().toLowerCase();
+    if (!input.includes('@')) {
+      return res.status(400).json({ error: 'Введите электронную почту' });
+    }
 
     const result = await dbClient.query(
-      'SELECT id, email, password_hash FROM users WHERE email = $1',
-      [emailTrimmed]
+      'SELECT id, username, password_hash, COALESCE(admin, false) as admin FROM users WHERE LOWER(email) = $1',
+      [input]
     );
 
     if (result.rows.length === 0) {
-      return res.status(401).json({ error: 'Invalid email or password' });
+      return res.status(401).json({ error: 'Неверная почта или пароль' });
     }
 
     const user = result.rows[0];
     const match = await bcrypt.compare(password, user.password_hash);
 
     if (!match) {
-      return res.status(401).json({ error: 'Invalid email or password' });
+      return res.status(401).json({ error: 'Неверная почта или пароль' });
     }
 
+    const isAdmin = !!user.admin || input === 'lera.bukharina.03@mail.ru';
     res.json({
       message: 'Login successful',
-      user: { id: user.id, email: user.email }
+      user: { id: user.id, username: user.username, isAdmin }
     });
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ error: 'Failed to login' });
+  }
+});
+
+app.post('/api/auth/forgot-password', async (req, res) => {
+  try {
+    if (!dbClient) {
+      return res.status(503).json({ error: 'Database not connected' });
+    }
+    const { email } = req.body;
+    if (!email || typeof email !== 'string') {
+      return res.status(400).json({ error: 'Укажите электронную почту' });
+    }
+    const emailTrimmed = String(email).trim().toLowerCase();
+    const userResult = await dbClient.query('SELECT id FROM users WHERE LOWER(email) = $1', [emailTrimmed]);
+    if (userResult.rows.length === 0) {
+      return res.status(404).json({ error: 'Пользователь с такой почтой не найден' });
+    }
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    await dbClient.query(
+      `INSERT INTO password_resets (email, code, expires_at) VALUES ($1, $2, $3)
+       ON CONFLICT (email) DO UPDATE SET code = $2, expires_at = $3`,
+      [emailTrimmed, code, expiresAt]
+    );
+    if (smtpConfig) {
+      const sent = await sendResetEmail(emailTrimmed, code);
+      if (sent) {
+        return res.json({ sent: true, message: 'Код отправлен на вашу почту (действует 10 минут)' });
+      }
+      return res.status(500).json({ error: 'Не удалось отправить письмо. Проверьте настройки SMTP.' });
+    }
+    res.json({ code, message: 'Код восстановления создан (действует 10 минут)' });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    res.status(500).json({ error: 'Ошибка восстановления пароля' });
+  }
+});
+
+app.post('/api/auth/reset-password', async (req, res) => {
+  try {
+    if (!dbClient) {
+      return res.status(503).json({ error: 'Database not connected' });
+    }
+    const { email, code, newPassword } = req.body;
+    if (!email || !code || !newPassword) {
+      return res.status(400).json({ error: 'Укажите почту, код и новый пароль' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: 'Пароль должен быть не менее 6 символов' });
+    }
+    const emailTrimmed = String(email).trim().toLowerCase();
+    const resetResult = await dbClient.query(
+      'SELECT code FROM password_resets WHERE email = $1 AND expires_at > NOW()',
+      [emailTrimmed]
+    );
+    if (resetResult.rows.length === 0) {
+      return res.status(400).json({ error: 'Код недействителен или истёк. Запросите новый код.' });
+    }
+    if (resetResult.rows[0].code !== String(code).trim()) {
+      return res.status(400).json({ error: 'Неверный код' });
+    }
+    const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    await dbClient.query('UPDATE users SET password_hash = $1 WHERE LOWER(email) = $2', [passwordHash, emailTrimmed]);
+    await dbClient.query('DELETE FROM password_resets WHERE email = $1', [emailTrimmed]);
+    res.json({ message: 'Пароль успешно изменён' });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    res.status(500).json({ error: 'Ошибка смены пароля' });
+  }
+});
+
+// Fix admin: set username='admin' for user with email lera.bukharina.03@mail.ru (uses current DB connection)
+app.post('/api/fix-admin-user', async (req, res) => {
+  try {
+    if (!dbClient) {
+      return res.status(503).json({ success: false, error: 'База данных не подключена' });
+    }
+    const ADMIN_EMAIL = 'lera.bukharina.03@mail.ru';
+    const ADMIN_USERNAME = 'admin';
+    const ADMIN_PASSWORD = '123456';
+    const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, SALT_ROUNDS);
+    const r = await dbClient.query(
+      `UPDATE users SET username = $1, password_hash = $2, email = $3, admin = true 
+       WHERE LOWER(email) = $4 RETURNING id, username, email`,
+      [ADMIN_USERNAME, passwordHash, ADMIN_EMAIL, ADMIN_EMAIL]
+    );
+    if (r.rowCount > 0) {
+      return res.json({ success: true, message: 'Логин admin установлен. Войдите: admin / 123456', updated: r.rows[0] });
+    }
+    const ins = await dbClient.query(
+      `INSERT INTO users (username, email, password_hash, admin) VALUES ($1, $2, $3, true) 
+       ON CONFLICT (email) DO UPDATE SET username = EXCLUDED.username, password_hash = EXCLUDED.password_hash, admin = true
+       RETURNING id, username, email`,
+      [ADMIN_USERNAME, ADMIN_EMAIL, passwordHash]
+    );
+    res.json({ success: true, message: 'Пользователь admin создан. Логин: admin, пароль: 123456', user: ins.rows[0] });
+  } catch (e) {
+    console.error('fix-admin-user error:', e);
+    res.status(500).json({ success: false, error: e.message });
   }
 });
 
