@@ -1,0 +1,6 @@
+# PostgreSQL connection string
+# Format: postgresql://username:password@host:port/database
+DATABASE_URL=postgresql://admin:password@localhost:5432/vision_db
+
+# Server port (optional, defaults to 3001)
+PORT=3001

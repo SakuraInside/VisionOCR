@@ -1,0 +1,6 @@
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/CMakeFiles/VisionOCRGateway.dir
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/CMakeFiles/INSTALL.dir
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/CMakeFiles/ZERO_CHECK.dir
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-build/CMakeFiles/INSTALL.dir
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-build/CMakeFiles/ALL_BUILD.dir

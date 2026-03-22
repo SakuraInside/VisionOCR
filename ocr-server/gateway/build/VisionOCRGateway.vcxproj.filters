@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\Decoy\Desktop\VisionOCR-master\ocr-server\gateway\gateway.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Decoy\Desktop\VisionOCR-master\ocr-server\gateway\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{FC15CB3C-BF58-3503-9813-D5E3F2D785FF}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

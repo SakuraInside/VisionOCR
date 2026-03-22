@@ -1,0 +1,22 @@
+# Auto detect text files and perform LF normalization
+* text=auto eol=lf
+
+# Explicitly declare text files
+*.md text
+*.js text
+*.ts text
+*.tsx text
+*.json text
+*.py text
+*.bat text
+*.ps1 text
+*.cjs text
+
+# Denote binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary
+*.woff binary
+*.ttf binary

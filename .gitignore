@@ -1,0 +1,108 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Server environment
+server/.env
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.vs/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+
+# Build outputs
+release/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.so
+.EasyOCR/
+venv/
+.venv/
+env/
+
+# Database / models (локальные данные)
+*.db
+*.sqlite
+server/ocr_models/
+
+# Large model weights (split into splits/ for git; restore via npm run restore-models)
+ocr-custom/model/visionocr_custom.pth
+ocr-custom/model/craft_mlt_25k.pth
+saved_models/**/best_accuracy.pth
+saved_models/**/best_norm_ED.pth
+
+# Old attempts (already removed, but keep ignored)
+ocr-custom/model/visionocr_custom.pth.zip
+saved_models/**/best_accuracy.pth.zip
+saved_models/**/best_norm_ED.pth.zip
+
+# SMTP credentials (создаётся через Settings)
+server/smtp-config.json
+
+# Вложенная копия проекта (не коммитить)
+VisionOCR-master/
+
+# Local tooling / offline dependency bundles (very large, not for git)
+tools/*
+!tools/split_pth_into_zip_parts.py
+!tools/split_for_git.py
+!tools/restore_split_files.py
+
+# Split parts are committed - original large files are ignored
+# splits/ contains .part*.zip and .part* for reassembly
+
+# Electron / IDE
+.cursor/
+*.asar
+metadata.json
+
+# Training artifacts / datasets (large)
+training
+training/**
+datasets/comnist_source
+datasets/comnist_source/**
+datasets/comnist/images
+datasets/comnist/images/**
+datasets/comnist/labels
+datasets/comnist/labels/**
+datasets/comnist/manifest.jsonl
+ocr-custom/custom_example.zip
+ocr-custom/custom_example
+ocr-custom/custom_example/**

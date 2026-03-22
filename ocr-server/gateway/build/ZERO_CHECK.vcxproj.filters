@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Decoy\Desktop\VisionOCR-master\ocr-server\gateway\build\CMakeFiles\3448bce20e9e1d76cae8fc6731d70dd8\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{24D98734-7C68-3539-A3E5-A8FEDADE859E}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

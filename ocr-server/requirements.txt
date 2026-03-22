@@ -1,0 +1,5 @@
+easyocr
+flask
+flask-cors
+Pillow
+google-genai>=1.0.0

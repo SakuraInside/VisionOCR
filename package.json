@@ -1,0 +1,97 @@
+{
+  "name": "visionocr-hub",
+  "private": true,
+  "version": "1.0.0",
+  "description": "VisionOCR Hub - OCR распознавание символов",
+  "author": "SakuraInside",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SakuraInside/VisionOCR.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SakuraInside/VisionOCR/issues"
+  },
+  "homepage": "https://github.com/SakuraInside/VisionOCR#readme",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "postinstall": "cd server && npm install && cd ..",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start:ocr": "node scripts/start-ocr.cjs",
+    "install:ocr-cpu": "powershell -NoProfile -ExecutionPolicy Bypass -File ocr-server/install-paddle-cpu.ps1",
+    "setup:ocr-venv": "powershell -NoProfile -ExecutionPolicy Bypass -File ocr-server/install-venv.ps1",
+    "diagnose:ocr": "node scripts/diagnose-ocr.cjs",
+    "build:ocr-gateway": "cmake -S ocr-server/gateway -B ocr-server/gateway/build && cmake --build ocr-server/gateway/build --config Release",
+    "free:3001": "node scripts/free-port.cjs 3001",
+    "free:5555": "node scripts/free-port.cjs 5555",
+    "start:api": "node server/server.js",
+    "export:dataset": "node scripts/export-dataset.cjs",
+    "restore-models": "python tools/restore_split_files.py",
+    "augment:comnist": "python scripts/augment_comnist.py",
+    "test:e2e": "node scripts/e2e-smoke.cjs",
+    "dev:all": "node scripts/free-port.cjs 3001 5555 && concurrently -n vite,api,ocr -c blue,green,magenta \"npm run dev\" \"npm run start:api\" \"npm run start:ocr\"",
+    "electron:dev": "vite build && electron .",
+    "clean:release": "node scripts/clean-release.cjs",
+    "electron:build": "npm run clean:release && vite build && electron-builder --win"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.2.0",
+    "@google/genai": "^1.46.0",
+    "axios": "^1.6.7",
+    "jspdf": "^4.2.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "autoprefixer": "^10.4.27",
+    "concurrently": "^9.2.1",
+    "electron": "^40.7.0",
+    "electron-builder": "^26.8.1",
+    "postcss": "^8.5.8",
+    "tailwindcss": "^3.4.19",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  },
+  "build": {
+    "appId": "com.visionocr.hub",
+    "productName": "VisionOCR Hub",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "ocr-custom/**/*",
+      "ocr-server/**/*",
+      "server/**/*",
+      "server/node_modules/**/*",
+      "node_modules/**/*"
+    ],
+    "extraFiles": [
+      {
+        "from": "build/КАК_ЗАПУСТИТЬ.txt",
+        "to": "КАК_ЗАПУСТИТЬ.txt"
+      }
+    ],
+    "asarUnpack": [
+      "server/**/*",
+      "ocr-server/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false,
+      "executableName": "VisionOCR Hub"
+    }
+  }
+}

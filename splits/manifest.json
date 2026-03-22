@@ -1,0 +1,103 @@
+{
+  "files": [
+    {
+      "dest": "ocr-custom/model/visionocr_custom.pth",
+      "parts": [
+        "splits/visionocr_custom.pth.part001.zip",
+        "splits/visionocr_custom.pth.part002.zip",
+        "splits/visionocr_custom.pth.part003.zip",
+        "splits/visionocr_custom.pth.part004.zip",
+        "splits/visionocr_custom.pth.part005.zip"
+      ],
+      "format": "zip"
+    },
+    {
+      "dest": "ocr-custom/model/craft_mlt_25k.pth",
+      "parts": [
+        "splits/craft_mlt_25k.pth.part001.zip",
+        "splits/craft_mlt_25k.pth.part002.zip"
+      ],
+      "format": "zip"
+    },
+    {
+      "dest": "saved_models/TPS-ResNet-BiLSTM-CTC-Seed1111/best_accuracy.pth",
+      "parts": [
+        "splits/best_accuracy.pth.part001.zip",
+        "splits/best_accuracy.pth.part002.zip",
+        "splits/best_accuracy.pth.part003.zip",
+        "splits/best_accuracy.pth.part004.zip",
+        "splits/best_accuracy.pth.part005.zip"
+      ],
+      "format": "zip"
+    },
+    {
+      "dest": "saved_models/TPS-ResNet-BiLSTM-CTC-Seed1111/best_norm_ED.pth",
+      "parts": [
+        "splits/best_norm_ED.pth.part001.zip",
+        "splits/best_norm_ED.pth.part002.zip",
+        "splits/best_norm_ED.pth.part003.zip",
+        "splits/best_norm_ED.pth.part004.zip",
+        "splits/best_norm_ED.pth.part005.zip"
+      ],
+      "format": "zip"
+    },
+    {
+      "dest": "training/lmdb/train/data.mdb",
+      "parts": [
+        "splits/training_lmdb_train_data.mdb.part001.zip",
+        "splits/training_lmdb_train_data.mdb.part002.zip",
+        "splits/training_lmdb_train_data.mdb.part003.zip",
+        "splits/training_lmdb_train_data.mdb.part004.zip",
+        "splits/training_lmdb_train_data.mdb.part005.zip",
+        "splits/training_lmdb_train_data.mdb.part006.zip",
+        "splits/training_lmdb_train_data.mdb.part007.zip",
+        "splits/training_lmdb_train_data.mdb.part008.zip",
+        "splits/training_lmdb_train_data.mdb.part009.zip",
+        "splits/training_lmdb_train_data.mdb.part010.zip",
+        "splits/training_lmdb_train_data.mdb.part011.zip",
+        "splits/training_lmdb_train_data.mdb.part012.zip",
+        "splits/training_lmdb_train_data.mdb.part013.zip",
+        "splits/training_lmdb_train_data.mdb.part014.zip",
+        "splits/training_lmdb_train_data.mdb.part015.zip",
+        "splits/training_lmdb_train_data.mdb.part016.zip",
+        "splits/training_lmdb_train_data.mdb.part017.zip",
+        "splits/training_lmdb_train_data.mdb.part018.zip",
+        "splits/training_lmdb_train_data.mdb.part019.zip",
+        "splits/training_lmdb_train_data.mdb.part020.zip",
+        "splits/training_lmdb_train_data.mdb.part021.zip",
+        "splits/training_lmdb_train_data.mdb.part022.zip",
+        "splits/training_lmdb_train_data.mdb.part023.zip"
+      ],
+      "format": "zip"
+    },
+    {
+      "dest": "training/lmdb/valid/data.mdb",
+      "parts": [
+        "splits/training_lmdb_valid_data.mdb.part001.zip",
+        "splits/training_lmdb_valid_data.mdb.part002.zip",
+        "splits/training_lmdb_valid_data.mdb.part003.zip",
+        "splits/training_lmdb_valid_data.mdb.part004.zip",
+        "splits/training_lmdb_valid_data.mdb.part005.zip",
+        "splits/training_lmdb_valid_data.mdb.part006.zip",
+        "splits/training_lmdb_valid_data.mdb.part007.zip",
+        "splits/training_lmdb_valid_data.mdb.part008.zip",
+        "splits/training_lmdb_valid_data.mdb.part009.zip",
+        "splits/training_lmdb_valid_data.mdb.part010.zip",
+        "splits/training_lmdb_valid_data.mdb.part011.zip",
+        "splits/training_lmdb_valid_data.mdb.part012.zip",
+        "splits/training_lmdb_valid_data.mdb.part013.zip",
+        "splits/training_lmdb_valid_data.mdb.part014.zip",
+        "splits/training_lmdb_valid_data.mdb.part015.zip",
+        "splits/training_lmdb_valid_data.mdb.part016.zip",
+        "splits/training_lmdb_valid_data.mdb.part017.zip",
+        "splits/training_lmdb_valid_data.mdb.part018.zip",
+        "splits/training_lmdb_valid_data.mdb.part019.zip",
+        "splits/training_lmdb_valid_data.mdb.part020.zip",
+        "splits/training_lmdb_valid_data.mdb.part021.zip",
+        "splits/training_lmdb_valid_data.mdb.part022.zip",
+        "splits/training_lmdb_valid_data.mdb.part023.zip"
+      ],
+      "format": "zip"
+    }
+  ]
+}

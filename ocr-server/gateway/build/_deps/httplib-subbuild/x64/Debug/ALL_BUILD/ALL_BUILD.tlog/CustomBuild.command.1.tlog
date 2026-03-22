@@ -1,0 +1,10 @@
+^C:\USERS\DECOY\DESKTOP\VISIONOCR-MASTER\OCR-SERVER\GATEWAY\BUILD\_DEPS\HTTPLIB-SUBBUILD\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild -BC:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild --check-stamp-file C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

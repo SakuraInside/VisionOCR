@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/httplib-populate"
+		},
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/fb3362de284dd681871205b45649cfd5/httplib-populate.rule"
+		},
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/99ba9c0956368008ec9706ff046d3ecc/httplib-populate-complete.rule"
+		},
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-build.rule"
+		},
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-configure.rule"
+		},
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-download.rule"
+		},
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-install.rule"
+		},
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-mkdir.rule"
+		},
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-patch.rule"
+		},
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-test.rule"
+		},
+		{
+			"file" : "C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"httplib-populate"
+		],
+		"name" : "httplib-populate"
+	}
+}

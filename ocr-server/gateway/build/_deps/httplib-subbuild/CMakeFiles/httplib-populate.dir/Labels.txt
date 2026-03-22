@@ -1,0 +1,14 @@
+# Target labels
+ httplib-populate
+# Source files and their labels
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/httplib-populate
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/fb3362de284dd681871205b45649cfd5/httplib-populate.rule
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/99ba9c0956368008ec9706ff046d3ecc/httplib-populate-complete.rule
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-build.rule
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-configure.rule
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-download.rule
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-install.rule
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-mkdir.rule
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-patch.rule
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-test.rule
+C:/Users/Decoy/Desktop/VisionOCR-master/ocr-server/gateway/build/_deps/httplib-subbuild/CMakeFiles/f82e5313859270a182a6369eb5d4741d/httplib-populate-update.rule

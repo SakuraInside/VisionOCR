@@ -1,0 +1,112 @@
+--------------------------------------------------------------------------------
+dataset_root: training\lmdb
+opt.select_data: ['train']
+opt.batch_ratio: ['1']
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: train
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+num total samples of train: 28304 x 1.0 (total_data_usage_ratio) = 28304
+num samples of train per batch: 64 x 1.0 (batch_ratio) = 64
+--------------------------------------------------------------------------------
+dataset_root: training\lmdb
+opt.select_data: ['train']
+opt.batch_ratio: ['1']
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: train
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+num total samples of train: 28304 x 1.0 (total_data_usage_ratio) = 28304
+num samples of train per batch: 64 x 1.0 (batch_ratio) = 64
+--------------------------------------------------------------------------------
+Total_batch_size: 64 = 64
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: /
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+dataset_root: training\lmdb
+opt.select_data: ['train']
+opt.batch_ratio: ['1']
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: train
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+num total samples of train: 28304 x 1.0 (total_data_usage_ratio) = 28304
+num samples of train per batch: 64 x 1.0 (batch_ratio) = 64
+--------------------------------------------------------------------------------
+Total_batch_size: 64 = 64
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: /
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+dataset_root: training\lmdb
+opt.select_data: ['train']
+opt.batch_ratio: ['1']
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: train
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+num total samples of train: 28304 x 1.0 (total_data_usage_ratio) = 28304
+num samples of train per batch: 64 x 1.0 (batch_ratio) = 64
+--------------------------------------------------------------------------------
+Total_batch_size: 64 = 64
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: /
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+dataset_root: training\lmdb
+opt.select_data: ['train']
+opt.batch_ratio: ['1']
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: train
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+num total samples of train: 28304 x 1.0 (total_data_usage_ratio) = 28304
+num samples of train per batch: 64 x 1.0 (batch_ratio) = 64
+--------------------------------------------------------------------------------
+Total_batch_size: 64 = 64
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: /
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+dataset_root: training\lmdb
+opt.select_data: ['train']
+opt.batch_ratio: ['1']
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: train
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+num total samples of train: 28304 x 1.0 (total_data_usage_ratio) = 28304
+num samples of train per batch: 64 x 1.0 (batch_ratio) = 64
+--------------------------------------------------------------------------------
+Total_batch_size: 64 = 64
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: /
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+dataset_root: training\lmdb
+opt.select_data: ['train']
+opt.batch_ratio: ['1']
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: train
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+num total samples of train: 28304 x 1.0 (total_data_usage_ratio) = 28304
+num samples of train per batch: 64 x 1.0 (batch_ratio) = 64
+--------------------------------------------------------------------------------
+Total_batch_size: 64 = 64
+--------------------------------------------------------------------------------
+dataset_root:    training\lmdb	 dataset: /
+sub-directory:	/train	 num samples: 26889
+sub-directory:	/valid	 num samples: 1415
+--------------------------------------------------------------------------------
