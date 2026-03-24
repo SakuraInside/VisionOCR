@@ -1,0 +1,98 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 YaBrowser/26.3.0.0 Safari/537.36" version="29.6.4">
+  <diagram id="interaction" name="Связь фронта и бека">
+    <mxGraphModel dx="1188" dy="682" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1000" background="light-dark(#FFFFFF,#FFFFFF)" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="i1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Пользователь" vertex="1">
+          <mxGeometry height="60" width="110" x="29" y="268" as="geometry" />
+        </mxCell>
+        <mxCell id="i2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Интерфейс фронта&#xa;React + AppContext + CameraView" vertex="1">
+          <mxGeometry height="130" width="260" x="292" y="233" as="geometry" />
+        </mxCell>
+        <mxCell id="i3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Electron&#xa;desktop-оболочка&#xa;запускает API и OCR&#xa;мост логов через IPC" vertex="1">
+          <mxGeometry height="120" width="230" x="546" y="71" as="geometry" />
+        </mxCell>
+        <mxCell id="i4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Node Backend API :3001&#xa;Express API&#xa;БД + авторизация + OCR-прокси" vertex="1">
+          <mxGeometry height="130" width="240" x="610" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="i5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Python OCR :5555&#xa;Flask + EasyOCR / Gemini" vertex="1">
+          <mxGeometry height="110" width="240" x="1149" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="i6" parent="1" style="shape=datastore;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="PostgreSQL&#xa;users&#xa;password_resets&#xa;ocr_results" vertex="1">
+          <mxGeometry height="110" width="240" x="1149" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="i7" parent="1" style="shape=datastore;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Файлы проекта&#xa;логи&#xa;smtp-config.json&#xa;datasets/comnist" vertex="1">
+          <mxGeometry height="100" width="240" x="1149" y="396" as="geometry" />
+        </mxCell>
+        <mxCell id="ie1" edge="1" parent="1" source="i1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#82b366;endArrow=block;endFill=1;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;" target="i2" value="камера, настройки, действия">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ie2" edge="1" parent="1" source="i3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d79b00;endArrow=block;endFill=1;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;" target="i2" value="интерфейс открыт в Electron">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ie3" edge="1" parent="1" source="i2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;endArrow=block;endFill=1;" target="i4" value="">
+          <mxGeometry relative="1" x="0.6923" y="2" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="592" y="298" />
+              <mxPoint x="592" y="298" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ie4" edge="1" parent="1" source="i3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d79b00;endArrow=block;endFill=1;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;" target="i4" value="запуск и контроль">
+          <mxGeometry relative="1" x="-0.0267" y="11" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="661" y="212" />
+              <mxPoint x="762" y="212" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ie5" edge="1" parent="1" source="i3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d79b00;endArrow=block;endFill=1;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;" target="i5" value="запуск и ожидание готовности">
+          <mxGeometry relative="1" x="-0.0017" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="917" y="131" />
+              <mxPoint x="917" y="131" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ie6" edge="1" parent="1" source="i4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;endArrow=block;endFill=1;" target="i5" value="OCR-прокси">
+          <mxGeometry relative="1" x="0.8162" y="-12" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1068" y="305" />
+              <mxPoint x="1068" y="147" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ie7" edge="1" parent="1" source="i4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9673a6;endArrow=block;endFill=1;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;" target="i6" value="SQL / схема / авторизация / история">
+          <mxGeometry relative="1" x="-0.2085" y="15" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1072" y="305" />
+              <mxPoint x="1072" y="305" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ie8" edge="1" parent="1" source="i4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9673a6;endArrow=block;endFill=1;labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top;" target="i7" value="логи, SMTP-настройки, файлы датасета">
+          <mxGeometry relative="1" x="-0.4096" y="-14" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1110" y="312" />
+              <mxPoint x="1110" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ie9" edge="1" parent="1" source="i2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d79b00;endArrow=block;endFill=1;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;" target="i3" value="логи через IPC">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

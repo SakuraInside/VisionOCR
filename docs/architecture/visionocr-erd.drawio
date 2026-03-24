@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net" modified="2026-03-23T00:00:00.000Z" agent="Codex" version="24.7.17">
+  <diagram id="erd" name="ERD">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="users" value="users&#xa;---------------------&#xa;PK id : UUID&#xa;username : varchar(100)&#xa;email : varchar(255)&#xa;password_hash : varchar(255)&#xa;admin : boolean&#xa;created_at : timestamptz&#xa;updated_at : timestamptz" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="90" y="150" width="280" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="ocr_results" value="ocr_results&#xa;---------------------&#xa;PK id : UUID&#xa;FK user_id : UUID NULL&#xa;timestamp : text&#xa;detected_text : text&#xa;object_description : text&#xa;confidence : double precision&#xa;image_url : text&#xa;bounding_box : jsonb&#xa;image_width : integer&#xa;image_height : integer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="520" y="110" width="320" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="password_resets" value="password_resets&#xa;---------------------&#xa;PK email : varchar(255)&#xa;code : varchar(10)&#xa;expires_at : timestamptz" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="520" y="470" width="320" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_users_results" value="1 : M&#xa;один пользователь имеет много результатов OCR" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#82b366;endArrow=block;endFill=1;" edge="1" parent="1" source="users" target="ocr_results">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_users_reset" value="1 : 0..1&#xa;связь по email" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#d6b656;endArrow=block;endFill=1;" edge="1" parent="1" source="users" target="password_resets">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="note1" value="Примечание: `password_resets` связан с `users` по email, а не через UUID-внешний ключ." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="920" y="500" width="330" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="note2" value="Примечание: `ocr_results.user_id` может быть NULL для гостевого режима или локальной истории." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="920" y="210" width="330" height="70" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

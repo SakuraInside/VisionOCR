@@ -9,7 +9,7 @@ export interface BoundingBox {
   xmin: number;
   ymax: number;
   xmax: number;
-  /** Координаты 0–1000 как в ответе Gemini Hub (не пиксели PaddleOCR). */
+  /** Координаты 0–1000 как в ответе DeepSeek-VL2 (не пиксели PaddleOCR). */
   normalizedTo1000?: boolean;
 }
 
@@ -33,8 +33,8 @@ export interface AppSettings {
   dbEndpoint: string;
   autoScanInterval: number;
   autoScanEnabled: boolean;
-  /** Локальный PaddleOCR через API или облачный режим из visionocr-hub (Gemini). */
-  ocrEngine: 'local' | 'gemini';
+  /** Локальный OCR через API или VLM-режим DeepSeek-VL2. */
+  ocrEngine: 'local' | 'deepseek';
   captureFormat: 'jpeg' | 'png';
   captureQuality: number;
   trainingMode: boolean;
@@ -46,8 +46,8 @@ export interface AppSettings {
   smtpFrom: string;
 }
 
-/** Ответ visionocr-hub / Gemini (до приведения к OcrResponse). */
-export interface GeminiOcrResponse {
+/** Ответ DeepSeek-VL2 OCR (до приведения к OcrResponse). */
+export interface DeepSeekOcrResponse {
   text: string;
   object: string;
   confidence: number;
@@ -66,7 +66,7 @@ export interface OcrResponse {
   words: OcrWord[];
   width?: number;
   height?: number;
-  /** Описание объекта из ответа Gemini (как в visionocr-hub). */
+  /** Описание объекта из VLM-ответа. */
   object?: string;
   engine?: string;
 }

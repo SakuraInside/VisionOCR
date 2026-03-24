@@ -15,8 +15,8 @@ const OCR_HEALTH_TIMEOUT_MS = 6000;
 let ocrHealthPromise: Promise<boolean> | null = null;
 
 export type OcrRecognitionOptions = {
-  /** Режим Gemini на Python-сервере (тот же промпт и схема, что в visionocr-hub). */
-  engine?: 'gemini';
+  /** Режим DeepSeek-VL2 на Python-сервере. */
+  engine?: 'deepseek';
 };
 
 export const performRecognition = async (
@@ -25,8 +25,8 @@ export const performRecognition = async (
 ): Promise<OcrResponse | null> => {
   try {
     const body =
-      options?.engine === 'gemini'
-        ? { image: base64Image, engine: 'gemini' }
+      options?.engine === 'deepseek'
+        ? { image: base64Image, engine: 'deepseek' }
         : { image: base64Image };
     const response = await axios.post(OCR_PROXY_URL, body,
       {
@@ -74,8 +74,9 @@ export const performRecognition = async (
 export type OcrHealthPayload = {
   status?: string;
   error?: string;
-  gemini_configured?: boolean;
-  gemini_sdk?: boolean;
+  deepseek_available?: boolean;
+  deepseek_model?: string;
+  deepseek_device?: string;
   engine?: string;
 };
 

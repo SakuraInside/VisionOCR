@@ -1,12 +1,8 @@
 #!/usr/bin/env node
 /**
- * Запуск OCR: Python Paddle (ocr_server.py). Порт 5555 — точка входа для API/Electron.
- * Если собран ocr-server/gateway/VisionOCRGateway: Python слушает 5556, C++ — 5555 (прокси).
- * C++ шлюз только при VISIONOCR_CPP_GATEWAY=1 (по умолчанию выкл — один Python на 5555).
- * CUDA: установите paddlepaddle-gpu (install-gpu-paddle.ps1). VISIONOCR_GPU=auto|1|0
- * Качество на GPU: VISIONOCR_CUDA_QUALITY=1 (больше det_limit_side_len) или VISIONOCR_DET_LIMIT_SIDE_LEN=1536
- * OneDNN: FLAGS_use_mkldnn=0 по умолчанию (Win/Linux CPU). Включить: VISIONOCR_ONEDNN=1
- * Без .venv: сначала py -3.10 / python3.10, затем запасные варианты.
+ * OCR launcher for ocr-server/ocr_server.py.
+ * Prefers the system Python 3.10 on Windows when available because it may
+ * already have GPU-enabled torch installed. Falls back to ocr-server/.venv.
  */
 const path = require('path');
 const fs = require('fs');
@@ -19,6 +15,8 @@ const venvPython =
   process.platform === 'win32'
     ? path.join(root, 'ocr-server', '.venv', 'Scripts', 'python.exe')
     : path.join(root, 'ocr-server', '.venv', 'bin', 'python');
+const preferredSystemPython =
+  process.platform === 'win32' ? 'C:\\Program Files\\Python310\\python.exe' : null;
 
 function findGatewayExe(ocrDir) {
   const candidates =
@@ -47,15 +45,14 @@ const baseEnv = {
   ...process.env,
   PYTHONIOENCODING: 'utf-8',
   VISIONOCR_GPU: process.env.VISIONOCR_GPU || 'auto',
+  PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: process.env.PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK || 'True',
   ...(onednnOff ? { FLAGS_use_mkldnn: process.env.FLAGS_use_mkldnn || '0' } : {}),
 };
 
 const spawnOpts = {
   cwd,
   stdio: 'inherit',
-  env: useCppGateway
-    ? { ...baseEnv, OCR_SERVER_PORT: '5556' }
-    : baseEnv,
+  env: useCppGateway ? { ...baseEnv, OCR_SERVER_PORT: '5556' } : baseEnv,
 };
 
 let gatewayChild = null;
@@ -110,25 +107,33 @@ function spawnOcrPythonChain(fallbacks, index) {
 if (useCppGateway) {
   console.log('[OCR] C++ gateway :5555 -> Paddle Python :5556 (VISIONOCR_CPP_GATEWAY=1)');
 } else {
-  console.log('[OCR] PaddleOCR Python on :5555 (шлюз: VISIONOCR_CPP_GATEWAY=1 + сборка gateway)');
+  console.log('[OCR] OCR Python on :5555');
 }
 
-if (fs.existsSync(venvPython)) {
-  console.log('[OCR] Using venv:', venvPython);
-  spawnOcrPythonChain([[venvPython, [scriptPath]]], 0);
+const fallbacks =
+  process.platform === 'win32'
+    ? [
+        ...(preferredSystemPython && fs.existsSync(preferredSystemPython)
+          ? [[preferredSystemPython, [scriptPath]]]
+          : []),
+        ...(fs.existsSync(venvPython) ? [[venvPython, [scriptPath]]] : []),
+        ['py', ['-3.10', scriptPath]],
+        ['py', ['-3', scriptPath]],
+        ['python', [scriptPath]],
+      ]
+    : [
+        ...(fs.existsSync(venvPython) ? [[venvPython, [scriptPath]]] : []),
+        ['python3.10', [scriptPath]],
+        ['python3', [scriptPath]],
+        ['python', [scriptPath]],
+      ];
+
+if (process.platform === 'win32' && preferredSystemPython && fs.existsSync(preferredSystemPython)) {
+  console.log('[OCR] Preferring system Python 3.10 with GPU torch:', preferredSystemPython);
+} else if (fs.existsSync(venvPython)) {
+  console.log('[OCR] Preferred Python not found, using venv fallback:', venvPython);
 } else {
-  const fb =
-    process.platform === 'win32'
-      ? [
-          ['py', ['-3.10', scriptPath]],
-          ['py', ['-3', scriptPath]],
-          ['python', [scriptPath]],
-        ]
-      : [
-          ['python3.10', [scriptPath]],
-          ['python3', [scriptPath]],
-          ['python', [scriptPath]],
-        ];
-  console.warn('[OCR] No ocr-server/.venv — using system Python (prefer: ocr-server\\install.bat)');
-  spawnOcrPythonChain(fb, 0);
+  console.warn('[OCR] No preferred Python / .venv, trying system Python fallbacks');
 }
+
+spawnOcrPythonChain(fallbacks, 0);

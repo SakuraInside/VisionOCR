@@ -172,6 +172,7 @@ function startOcrServer() {
       VISIONOCR_CUSTOM_MODEL: process.env.VISIONOCR_CUSTOM_MODEL || 'visionocr_custom',
       // Paddle: auto = CUDA если установлен paddlepaddle-gpu и есть GPU; 0 = только CPU
       VISIONOCR_GPU: process.env.VISIONOCR_GPU || 'auto',
+      PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: process.env.PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK || 'True',
       ...(process.env.VISIONOCR_ONEDNN !== '1' &&
       String(process.env.VISIONOCR_ONEDNN || '').toLowerCase() !== 'true'
         ? { FLAGS_use_mkldnn: process.env.FLAGS_use_mkldnn || '0' }
@@ -184,12 +185,17 @@ function startOcrServer() {
     process.platform === 'win32'
       ? path.join(ocrDir, '.venv', 'Scripts', 'python.exe')
       : path.join(ocrDir, '.venv', 'bin', 'python');
+  const preferredSystemPython =
+    process.platform === 'win32' ? 'C:\\Program Files\\Python310\\python.exe' : null;
 
   const candidates = [];
-  if (fs.existsSync(venvPython)) {
-    candidates.push([venvPython, [scriptPath]]);
-  }
   if (process.platform === 'win32') {
+    if (preferredSystemPython && fs.existsSync(preferredSystemPython)) {
+      candidates.push([preferredSystemPython, [scriptPath]]);
+    }
+    if (fs.existsSync(venvPython)) {
+      candidates.push([venvPython, [scriptPath]]);
+    }
     candidates.push(
       ['py', ['-3.10', scriptPath]],
       ['py', ['-3', scriptPath]],
@@ -197,6 +203,9 @@ function startOcrServer() {
       ['python3', [scriptPath]]
     );
   } else {
+    if (fs.existsSync(venvPython)) {
+      candidates.push([venvPython, [scriptPath]]);
+    }
     candidates.push(['python3.10', [scriptPath]], ['python3', [scriptPath]], ['python', [scriptPath]]);
   }
 

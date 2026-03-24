@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import React, { ErrorInfo, ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;
@@ -11,7 +11,8 @@ interface State {
 /**
  * Ловит падения рендера — вместо белого экрана показываем текст и F5.
  */
-export class ErrorBoundary extends Component<Props, State> {
+export class ErrorBoundary extends React.Component<Props, State> {
+  declare props: Props;
   state: State = { err: null };
 
   static getDerivedStateFromError(err: Error): State {

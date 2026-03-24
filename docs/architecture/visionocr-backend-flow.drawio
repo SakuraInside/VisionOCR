@@ -1,0 +1,176 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 YaBrowser/26.3.0.0 Safari/537.36" version="29.6.4">
+  <diagram id="backend" name="Блок-схема бека">
+    <mxGraphModel dx="983" dy="564" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1100" background="light-dark(#FFFFFF,#FFFFFF)" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="b1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Главный процесс Electron&#xa;startApiServer()&#xa;startOcrServer()" vertex="1">
+          <mxGeometry height="90" width="230" x="70" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Node API&#xa;server/server.js&#xa;Express-сервер на :3001" vertex="1">
+          <mxGeometry height="100" width="250" x="370" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Группа маршрутов&#xa;/api/configure&#xa;/api/health&#xa;/api/status" vertex="1">
+          <mxGeometry height="90" width="220" x="370" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Группа маршрутов&#xa;/api/auth/*&#xa;/api/configure-smtp&#xa;/api/smtp-status" vertex="1">
+          <mxGeometry height="100" width="240" x="650" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Группа маршрутов&#xa;/api/ocr-results&#xa;/api/export/sql" vertex="1">
+          <mxGeometry height="90" width="220" x="940" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="b6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Группа маршрутов&#xa;/api/ocr-health&#xa;/api/ocr-proxy" vertex="1">
+          <mxGeometry height="90" width="220" x="1210" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="b7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Группа маршрутов&#xa;/api/dataset/auto-add" vertex="1">
+          <mxGeometry height="80" width="210" x="1490" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="b8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Менеджер подключения к PostgreSQL&#xa;connectToDatabase(connectionString)&#xa;создание схемы" vertex="1">
+          <mxGeometry height="100" width="280" x="520" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="b9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Логика авторизации&#xa;bcrypt&#xa;коды сброса пароля&#xa;признак администратора" vertex="1">
+          <mxGeometry height="100" width="220" x="840" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="b10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Логика SMTP&#xa;nodemailer&#xa;smtp-config.json" vertex="1">
+          <mxGeometry height="90" width="220" x="1110" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="b11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Логика OCR-прокси&#xa;HTTP-передача в Python :5555&#xa;таймауты и обработка ошибок" vertex="1">
+          <mxGeometry height="100" width="250" x="1370" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="b12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Запись датасета&#xa;datasets/comnist&#xa;images + labels + manifest + index" vertex="1">
+          <mxGeometry height="100" width="260" x="70" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="b13" parent="1" style="shape=datastore;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="PostgreSQL&#xa;users&#xa;password_resets&#xa;ocr_results" vertex="1">
+          <mxGeometry height="110" width="220" x="697" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="b14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Python OCR-сервер :5555&#xa;Flask + EasyOCR/Gemini" vertex="1">
+          <mxGeometry height="100" width="240" x="1380" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="b15" parent="1" style="shape=datastore;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Файлы проекта&#xa;logs/*.log&#xa;server/smtp-config.json&#xa;datasets/comnist/*" vertex="1">
+          <mxGeometry height="110" width="250" x="80" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="be1" edge="1" parent="1" source="b1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6c8ebf;endArrow=block;endFill=1;" target="b2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="345" y="125" />
+              <mxPoint x="345" y="125" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be2" edge="1" parent="1" source="b1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6c8ebf;endArrow=block;endFill=1;" target="b14" value="запуск OCR">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="185" y="67" />
+              <mxPoint x="1716" y="67" />
+              <mxPoint x="1716" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be4" edge="1" parent="1" source="b2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#82b366;endArrow=block;endFill=1;" target="b4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be5" edge="1" parent="1" source="b2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#82b366;endArrow=block;endFill=1;" target="b5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1067" y="130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be6" edge="1" parent="1" source="b2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#82b366;endArrow=block;endFill=1;" target="b6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be7" edge="1" parent="1" source="b2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#82b366;endArrow=block;endFill=1;" target="b7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be8" edge="1" parent="1" source="b3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;endArrow=block;endFill=1;" target="b8" value="подключение к БД / запросы">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="480" y="380" />
+              <mxPoint x="641" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be9" edge="1" parent="1" source="b4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;endArrow=block;endFill=1;" target="b9" value="авторизация через БД">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be10" edge="1" parent="1" source="b4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;endArrow=block;endFill=1;" target="b10" value="настройка SMTP">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="349" />
+              <mxPoint x="1220" y="349" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be11" edge="1" parent="1" source="b5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;endArrow=block;endFill=1;" target="b8" value="сохранение / получение истории OCR">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1050" y="213" />
+              <mxPoint x="642" y="213" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be12" edge="1" parent="1" source="b6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;endArrow=block;endFill=1;" target="b11" value="передача в OCR">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be13" edge="1" parent="1" source="b7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;endArrow=block;endFill=1;" target="b12" value="сохранение примера">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1595" y="367" />
+              <mxPoint x="200" y="367" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be14" edge="1" parent="1" source="b8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9673a6;endArrow=block;endFill=1;" target="b13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be15" edge="1" parent="1" source="b9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9673a6;endArrow=block;endFill=1;" target="b13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be16" edge="1" parent="1" source="b10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9673a6;endArrow=block;endFill=1;" target="b15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1220" y="562" />
+              <mxPoint x="205" y="562" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be17" edge="1" parent="1" source="b11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9673a6;endArrow=block;endFill=1;" target="b14">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1500" y="546" />
+              <mxPoint x="1500" y="546" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="be18" edge="1" parent="1" source="b12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9673a6;endArrow=block;endFill=1;" target="b15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="205" y="552" />
+              <mxPoint x="205" y="552" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="PSR9un7g4V9ZdASpp_cH-10" edge="1" parent="1" source="b7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;endArrow=block;endFill=1;" target="b12" value="сохранение примера">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1595" y="191" />
+              <mxPoint x="200" y="191" />
+            </Array>
+            <mxPoint x="1490" y="280" as="sourcePoint" />
+            <mxPoint x="200" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="PSR9un7g4V9ZdASpp_cH-11" edge="1" parent="1" source="b2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#82b366;endArrow=block;endFill=1;" target="b3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="480" y="201" />
+              <mxPoint x="480" y="201" />
+            </Array>
+            <mxPoint x="495" y="180" as="sourcePoint" />
+            <mxPoint x="480" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

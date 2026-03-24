@@ -1,5 +1,13 @@
-easyocr
 flask
 flask-cors
 Pillow
-google-genai>=1.0.0
+opencv-python
+paddlepaddle==2.6.2
+paddleocr==2.10.0
+transformers==4.38.2
+accelerate>=1.2.0
+sentencepiece>=0.2.0
+timm>=0.9.16
+attrdict
+einops
+git+https://github.com/deepseek-ai/DeepSeek-VL2.git

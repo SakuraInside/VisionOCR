@@ -16,8 +16,9 @@ function stripNoiseHistory(raw: unknown): RecognitionResult[] {
       o.includes('npm run') ||
       o.includes('5555') ||
       o.includes('visionocr_fast') ||
-      o.includes('gemini: нет ответа') ||
-      o.includes('vite_gemini')
+      o.includes('deepseek-vl') ||
+      (o.includes('нет ответа') && o.includes('api')) ||
+      o.includes('vite_')
     ) {
       return false;
     }
@@ -132,17 +133,13 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   }, [settings]);
 
   useEffect(() => {
-    if (settings.ocrEngine !== 'gemini') return;
+    if (settings.ocrEngine !== 'deepseek') return;
     let cancelled = false;
     const check = async () => {
-      const [{ fetchOcrHealth }, gem] = await Promise.all([
-        import('../services/ocrService'),
-        import('../services/geminiOcrService'),
-      ]);
+      const { fetchOcrHealth } = await import('../services/ocrService');
       const health = await fetchOcrHealth();
-      const serverGemini = health?.status === 'ok' && health.gemini_configured === true;
-      const viteOk = gem.geminiApiConfigured();
-      if (!cancelled) setOcrServerAvailable(serverGemini || viteOk);
+      const serverDeepSeek = health?.status === 'ok' && health.deepseek_available === true;
+      if (!cancelled) setOcrServerAvailable(serverDeepSeek);
     };
     const startId = window.requestAnimationFrame(() => {
       void check();
@@ -265,43 +262,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     let newEntry: RecognitionResult | null = null;
 
     try {
-      if (settings.ocrEngine === 'gemini') {
+      if (settings.ocrEngine === 'deepseek') {
         const { performRecognition } = await import('../services/ocrService');
-        const gemMod = await import('../services/geminiOcrService');
 
-        let result = await performRecognition(base64Image, { engine: 'gemini' });
-        if (!result?.text?.trim() && gemMod.geminiApiConfigured()) {
-          const g = await gemMod.performGeminiRecognition(base64Image);
-          if (g?.text?.trim()) {
-            result = {
-              text: g.text,
-              confidence:
-                typeof g.confidence === 'number' && !Number.isNaN(g.confidence) ? g.confidence : 0,
-              words: g.box
-                ? [
-                    {
-                      text: g.text,
-                      confidence:
-                        typeof g.confidence === 'number' && !Number.isNaN(g.confidence)
-                          ? g.confidence
-                          : 0,
-                      bbox: {
-                        ymin: g.box.ymin,
-                        xmin: g.box.xmin,
-                        ymax: g.box.ymax,
-                        xmax: g.box.xmax,
-                        normalizedTo1000: true,
-                      },
-                    },
-                  ]
-                : [],
-              width: 0,
-              height: 0,
-              object: g.object,
-              engine: 'gemini',
-            };
-          }
-        }
+        const result = await performRecognition(base64Image, { engine: 'deepseek' });
 
         const ad = result?.text?.toLowerCase().includes('using droidcam.app');
 
@@ -315,7 +279,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
             id,
             timestamp,
             detectedText: result.text.trim(),
-            objectDescription: result.object?.trim() || 'Gemini',
+            objectDescription: result.object?.trim() || 'DeepSeek-VL2',
             confidence: c,
             imageUrl: base64Image,
             box: bb?.normalizedTo1000
@@ -346,11 +310,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         } else {
           setLastResult(null);
           if (result === null) {
-            setOcrFeedback(
-              gemMod.geminiApiConfigured()
-                ? 'Gemini недоступен: проверьте Python :5555 и сеть (ключ в .env не дал ответа).'
-                : 'Задайте VISIONOCR_GEMINI_API_KEY для процесса start:ocr или VITE_GEMINI_API_KEY в .env.'
-            );
+            setOcrFeedback('DeepSeek-VL недоступен: проверьте Python :5555, зависимости модели и ресурсы GPU/CPU.');
           } else {
             setOcrFeedback(ad ? 'Кадр DroidCam пропущен' : 'Текста на кадре нет');
           }
@@ -565,14 +525,11 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   }, []);
 
   const refreshOcrStatus = useCallback(async () => {
-    if (settings.ocrEngine === 'gemini') {
-      const [{ fetchOcrHealth }, { geminiApiConfigured }] = await Promise.all([
-        import('../services/ocrService'),
-        import('../services/geminiOcrService'),
-      ]);
+    if (settings.ocrEngine === 'deepseek') {
+      const { fetchOcrHealth } = await import('../services/ocrService');
       const health = await fetchOcrHealth();
-      const serverGemini = health?.status === 'ok' && health.gemini_configured === true;
-      setOcrServerAvailable(serverGemini || geminiApiConfigured());
+      const serverDeepSeek = health?.status === 'ok' && health.deepseek_available === true;
+      setOcrServerAvailable(serverDeepSeek);
       return;
     }
     const { checkOcrServer } = await import('../services/ocrService');

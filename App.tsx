@@ -85,25 +85,23 @@ const AppContent: React.FC = () => {
                   </p>
                 </div>
               )}
-              {settings.ocrEngine === 'gemini' && ocrServerAvailable === false && (
+              {settings.ocrEngine === 'deepseek' && ocrServerAvailable === false && (
                 <div className="flex flex-col gap-2">
                   <span className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold">
                     <i className="fas fa-exclamation-triangle"></i>
-                    Нет ключа Gemini
+                    DeepSeek-VL недоступен
                   </span>
                   <p className="text-xs text-slate-400 max-w-md">
-                    Ключ в процессе Python:{' '}
-                    <code className="bg-slate-800 px-1 rounded">VISIONOCR_GEMINI_API_KEY</code> (рядом с{' '}
-                    <code className="bg-slate-800 px-1 rounded">start:ocr</code>) или в{' '}
-                    <code className="bg-slate-800 px-1 rounded">.env</code>:{' '}
-                    <code className="bg-slate-800 px-1 rounded">VITE_GEMINI_API_KEY</code>.
+                    Для режима DeepSeek-VL2 нужны Python-зависимости и локально доступная модель.
+                    Проверьте <code className="bg-slate-800 px-1 rounded">npm run start:ocr</code> и установку
+                    пакетов для <code className="bg-slate-800 px-1 rounded">DeepSeek-VL2</code>.
                   </p>
                 </div>
               )}
               {ocrServerAvailable === true && (
                 <span className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
                   <i className="fas fa-check-circle"></i>
-                  {settings.ocrEngine === 'gemini' ? 'Gemini готов' : 'OCR готов'}
+                  {settings.ocrEngine === 'deepseek' ? 'DeepSeek-VL готов' : 'OCR готов'}
                 </span>
               )}
               <button
@@ -124,7 +122,7 @@ const AppContent: React.FC = () => {
               </button>
             </div>
             <span className="text-[10px] text-slate-500 font-mono uppercase">
-              {settings.ocrEngine === 'gemini' ? 'Model: Gemini (hub)' : 'Model: PaddleOCR (local)'}
+              {settings.ocrEngine === 'deepseek' ? 'Model: DeepSeek-VL2 (local VLM)' : 'Model: PaddleOCR (local)'}
             </span>
           </div>
           
@@ -310,8 +308,8 @@ const AppContent: React.FC = () => {
             OCR Engine
           </h3>
           <p className="text-xs text-slate-500 mb-4">
-            Локальный движок — PaddleOCR через API. Режим <span className="text-slate-400">Gemini (hub)</span> — тот же промпт и схема JSON, что в{' '}
-            <code className="bg-slate-900 px-1 rounded">visionocr-hub.zip</code>.
+            Локальный движок — PaddleOCR через API. Режим <span className="text-slate-400">DeepSeek-VL2</span> —
+            мультимодальная локальная модель для OCR и описания объекта.
           </p>
           <div className="grid grid-cols-2 gap-4">
             <button
@@ -327,15 +325,15 @@ const AppContent: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setSettings({ ...settings, ocrEngine: 'gemini' })}
+              onClick={() => setSettings({ ...settings, ocrEngine: 'deepseek' })}
               className={`p-5 rounded-2xl border-2 transition-all text-left ${
-                settings.ocrEngine === 'gemini' ? 'border-indigo-600 bg-indigo-600/5' : 'border-slate-700 hover:border-slate-600'
+                settings.ocrEngine === 'deepseek' ? 'border-indigo-600 bg-indigo-600/5' : 'border-slate-700 hover:border-slate-600'
               }`}
             >
               <i className="fas fa-cloud text-xl mb-2 text-indigo-400"></i>
-              <p className="font-bold">Gemini (hub)</p>
+              <p className="font-bold">DeepSeek-VL2</p>
               <p className="text-[10px] text-slate-500 mt-1">
-                Сервер: VISIONOCR_GEMINI_API_KEY · браузер: VITE_GEMINI_API_KEY
+                Сервер: локальная модель `deepseek-ai/deepseek-vl2-tiny`
               </p>
             </button>
           </div>

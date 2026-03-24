@@ -29,7 +29,6 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) return 'react-vendor';
-          if (id.includes('node_modules/@google/genai')) return 'gemini';
           if (id.includes('node_modules/axios')) return 'axios';
         },
       },
