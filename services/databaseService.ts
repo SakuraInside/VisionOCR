@@ -63,7 +63,7 @@ class DatabaseService {
   }
 
   async saveRecognitionResult(result: RecognitionResult): Promise<boolean> {
-    if (!this.endpoint) return false;
+    if (!this.endpoint || !this.userId) return false;
     try {
       const res = await axios.post(`${API_BASE}/ocr-results`, {
         id: result.id,
@@ -84,10 +84,10 @@ class DatabaseService {
   }
 
   async getRecognitionResults(limit: number = 100): Promise<RecognitionResult[]> {
-    if (!this.endpoint) return [];
+    if (!this.endpoint || !this.userId) return [];
     try {
       const params: Record<string, string | number> = { limit };
-      if (this.userId) params.userId = this.userId;
+      params.userId = this.userId;
       const res = await axios.get(`${API_BASE}/ocr-results`, { params, timeout: 10000 });
       const rows = res.data || [];
       return rows.map((item: any) => ({
@@ -109,9 +109,9 @@ class DatabaseService {
   }
 
   async deleteRecognitionResult(id: string): Promise<boolean> {
-    if (!this.endpoint) return false;
+    if (!this.endpoint || !this.userId) return false;
     try {
-      const params = this.userId ? { userId: this.userId } : undefined;
+      const params = { userId: this.userId };
       const res = await axios.delete(`${API_BASE}/ocr-results/${id}`, { params, timeout: 5000 });
       return res.status === 200;
     } catch {
@@ -120,7 +120,8 @@ class DatabaseService {
   }
 
   async exportToSQL(): Promise<string> {
-    const params = this.userId ? { userId: this.userId } : undefined;
+    if (!this.userId) throw new Error('User is not set');
+    const params = { userId: this.userId };
     const res = await axios.get(`${API_BASE}/export/sql`, { params, timeout: 15000 });
     return res.data;
   }

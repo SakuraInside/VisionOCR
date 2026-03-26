@@ -148,5 +148,140 @@
     "image_width": 1280,
     "image_height": 720,
     "created_at": "2026-03-24T18:25:17.154Z"
+  },
+  "53dc6b6badd9b1e017796ce460e82066bc80238b82e2934aa3c77b1cb5bf7f38": {
+    "id": "53dc6b6badd9b1e0",
+    "image": "images/53dc6b6badd9b1e0.jpg",
+    "text": "AJ1268 AJ125Z AJ12SC AMZIC AJ12 AJ1290",
+    "confidence": 0.8813,
+    "bbox": {
+      "xmax": 466,
+      "xmin": 210,
+      "ymax": 402,
+      "ymin": 332
+    },
+    "image_width": 1280,
+    "image_height": 720,
+    "created_at": "2026-03-25T15:37:47.324Z"
+  },
+  "4a08ccd02a578003f8062ce74bf086a8d6e4d4d0734d27f684776afeeeec8c9d": {
+    "id": "4a08ccd02a578003",
+    "image": "images/4a08ccd02a578003.jpg",
+    "text": "AJ126 AJ125Z AJ128C AJ126R AJ129D",
+    "confidence": 0.925,
+    "bbox": {
+      "xmax": 690,
+      "xmin": 546,
+      "ymax": 224,
+      "ymin": 159
+    },
+    "image_width": 1280,
+    "image_height": 720,
+    "created_at": "2026-03-25T15:38:42.645Z"
+  },
+  "f7b4c551464657794dae749e832f7032770a6f5dceba5c0773ccc32bd5709095": {
+    "id": "f7b4c55146465779",
+    "image": "images/f7b4c55146465779.jpg",
+    "text": "AJ126 AJ125Z AJ128C AJ126R AJ1290 AJ12SC AJ130E",
+    "confidence": 0.9024,
+    "bbox": {
+      "xmax": 584,
+      "xmin": 487,
+      "ymax": 179,
+      "ymin": 140
+    },
+    "image_width": 1280,
+    "image_height": 720,
+    "created_at": "2026-03-25T15:50:21.072Z"
+  },
+  "96473a79b232e37ccdb69a4833f4fd282affd07fb89931b6b3ada6c3875d1192": {
+    "id": "96473a79b232e37c",
+    "image": "images/96473a79b232e37c.jpg",
+    "text": "AJ12 AJ125Z AHZBC AJ126R AJ1290 AJ1ZEC AJ130E",
+    "confidence": 0.9119,
+    "bbox": {
+      "xmax": 547,
+      "xmin": 444,
+      "ymax": 171,
+      "ymin": 127
+    },
+    "image_width": 1280,
+    "image_height": 720,
+    "created_at": "2026-03-25T15:50:56.592Z"
+  },
+  "b4c618b6cf457a92dc48c49bebc073fed898cab75a15eb74bfc7eebdc4d3044d": {
+    "id": "b4c618b6cf457a92",
+    "image": "images/b4c618b6cf457a92.jpg",
+    "text": "AJ126R AJ125Z AH2SC AJ12 AJ128C AJ1290 AJ130E",
+    "confidence": 0.902,
+    "bbox": {
+      "xmax": 236,
+      "xmin": 48,
+      "ymax": 473,
+      "ymin": 414
+    },
+    "image_width": 1280,
+    "image_height": 720,
+    "created_at": "2026-03-25T15:51:24.219Z"
+  },
+  "c8f02e0a8d546679024a5f4c1abf9c5745d963c0503ec0cb4ebfef7ef5e8cfc0": {
+    "id": "c8f02e0a8d546679",
+    "image": "images/c8f02e0a8d546679.jpg",
+    "text": "Start DroidCam mpbior tot?",
+    "confidence": 0.9425,
+    "bbox": {
+      "xmax": 806,
+      "xmin": 474,
+      "ymax": 335,
+      "ymin": 288
+    },
+    "image_width": 1280,
+    "image_height": 720,
+    "created_at": "2026-03-25T15:52:12.946Z"
+  },
+  "fde015454d689bfb88f5b474fc1e5e131dc8fb20199b2c7965eb65b222b05444": {
+    "id": "fde015454d689bfb",
+    "image": "images/fde015454d689bfb.jpg",
+    "text": "AJ125A AJ130C AJ126 AJ125Z A.1127 AJ128C AJ126B AJ129D AJ126C AJ130E",
+    "confidence": 0.9507,
+    "bbox": {
+      "xmax": 644,
+      "xmin": 524,
+      "ymax": 431,
+      "ymin": 391
+    },
+    "image_width": 1920,
+    "image_height": 1080,
+    "created_at": "2026-03-25T15:55:23.354Z"
+  },
+  "0deab3c6f0e6108fb3e0b756354709115c14f978006f5f3b0f8830c6672e95ad": {
+    "id": "0deab3c6f0e6108f",
+    "image": "images/0deab3c6f0e6108f.jpg",
+    "text": "AJ125A J1300 AJ126 AJ125Z A.1127 AJ128C tt AJ126B AJ129D AJ1ZEC AJ130E",
+    "confidence": 0.9104,
+    "bbox": {
+      "xmax": 376,
+      "xmin": 276,
+      "ymax": 277,
+      "ymin": 249
+    },
+    "image_width": 1280,
+    "image_height": 720,
+    "created_at": "2026-03-25T21:45:34.764Z"
+  },
+  "58171e6f238efab94124d14bf0d6d11e301f1ab66df3634ab7233cd2b134ced5": {
+    "id": "58171e6f238efab9",
+    "image": "images/58171e6f238efab9.jpg",
+    "text": "J1300 AJ126 J971 AJ126A AJ128C 1t AJ126B AJ129D AJ126C AJ130E",
+    "confidence": 0.9369,
+    "bbox": {
+      "xmax": 1214,
+      "xmin": 1131,
+      "ymax": 283,
+      "ymin": 250
+    },
+    "image_width": 1280,
+    "image_height": 720,
+    "created_at": "2026-03-25T21:46:08.676Z"
   }
 }

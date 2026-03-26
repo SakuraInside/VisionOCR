@@ -409,7 +409,7 @@ const AppContent: React.FC = () => {
             </button>
           </div>
           
-          <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="grid grid-cols-2 gap-4 mb-6">
             <button 
               onClick={() => setSettings({...settings, cameraType: CameraSource.USB})}
               className={`p-6 rounded-2xl border-2 transition-all text-left group ${settings.cameraType === CameraSource.USB ? 'border-indigo-600 bg-indigo-600/5' : 'border-slate-700 hover:border-slate-600'}`}
@@ -417,14 +417,6 @@ const AppContent: React.FC = () => {
               <i className="fas fa-plug text-2xl mb-3 group-hover:scale-110 transition-transform"></i>
               <p className="font-bold">Direct USB</p>
               <p className="text-xs text-slate-500 mt-1">Locally attached cameras</p>
-            </button>
-            <button 
-              onClick={() => setSettings({...settings, cameraType: CameraSource.PHONE})}
-              className={`p-6 rounded-2xl border-2 transition-all text-left group ${settings.cameraType === CameraSource.PHONE ? 'border-indigo-600 bg-indigo-600/5' : 'border-slate-700 hover:border-slate-600'}`}
-            >
-              <i className="fas fa-mobile-alt text-2xl mb-3 group-hover:scale-110 transition-transform"></i>
-              <p className="font-bold">Phone Camera</p>
-              <p className="text-xs text-slate-500 mt-1">Camera Stream companion app</p>
             </button>
             <button 
               onClick={() => setSettings({...settings, cameraType: CameraSource.IP})}
@@ -459,31 +451,6 @@ const AppContent: React.FC = () => {
                   No cameras detected. Ensure camera permissions are granted and devices are connected.
                 </p>
               )}
-            </div>
-          )}
-
-          {settings.cameraType === CameraSource.PHONE && (
-            <div className="space-y-3 animate-fadeIn">
-              <label className="text-sm font-bold text-slate-400">Phone Address (IP:Port)</label>
-              <div className="relative">
-                <i className="fas fa-mobile-alt absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
-                <input 
-                  type="text" 
-                  value={settings.phoneCameraAddress}
-                  onChange={(e) => setSettings({...settings, phoneCameraAddress: e.target.value})}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-12 pr-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none text-slate-200 font-mono text-sm"
-                  placeholder="192.168.0.107:8080"
-                />
-              </div>
-              <div className="bg-slate-900/50 p-4 rounded-xl border border-slate-700/50 space-y-2">
-                <p className="text-xs text-slate-400"><i className="fas fa-info-circle text-indigo-400 mr-1"></i> How to connect:</p>
-                <ol className="text-xs text-slate-500 list-decimal pl-4 space-y-1">
-                  <li>Install <b className="text-slate-300">Camera Stream</b> on your Android phone</li>
-                  <li>Connect phone to the <b className="text-slate-300">same WiFi</b> as this computer</li>
-                  <li>Tap <b className="text-slate-300">Start</b> in the app — it will show IP:Port</li>
-                  <li>Enter the address above and switch to Dashboard</li>
-                </ol>
-              </div>
             </div>
           )}
 
@@ -810,8 +777,8 @@ const App: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
 
   useEffect(() => {
-    databaseService.setUserId(user?.isAdmin ? null : (user?.id ?? null));
-  }, [user?.id, user?.isAdmin]);
+    databaseService.setUserId(user?.id ?? null);
+  }, [user?.id]);
 
   if (!isAuthenticated) {
     return <LoginView />;

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
 import { CameraSource, AppSettings, RecognitionResult, BoundingBox } from '../types';
 import { databaseService, DatabaseStatus } from '../services/databaseService';
+import { useAuth } from './AuthContext';
 
 type AutoScanCaptureCallback = (() => void) | null;
 
@@ -98,6 +99,8 @@ interface AppProviderProps {
 }
 
 export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
+  const { user } = useAuth();
+  const historyStorageKey = user?.id ? `ocr_history_${user.id}` : 'ocr_history_guest';
   const [activeTab, setActiveTab] = useState<'dashboard' | 'history' | 'settings' | 'logs'>('dashboard');
   const [settings, setSettings] = useState<AppSettings>(() => {
     const saved = localStorage.getItem('ocr_settings');
@@ -108,15 +111,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
       return DEFAULT_SETTINGS;
     }
   });
-  const [history, setHistory] = useState<RecognitionResult[]>(() => {
-    try {
-      const saved = localStorage.getItem('ocr_history');
-      if (!saved) return [];
-      return stripNoiseHistory(JSON.parse(saved));
-    } catch {
-      return [];
-    }
-  });
+  const [history, setHistory] = useState<RecognitionResult[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [lastResult, setLastResult] = useState<RecognitionResult | null>(null);
   const [selectedSnapshot, setSelectedSnapshot] = useState<RecognitionResult | null>(null);
@@ -214,8 +209,21 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   }, [settings.dbEndpoint]);
 
   useEffect(() => {
-    localStorage.setItem('ocr_history', JSON.stringify(history));
-  }, [history]);
+    try {
+      const saved = localStorage.getItem(historyStorageKey);
+      if (!saved) {
+        setHistory([]);
+        return;
+      }
+      setHistory(stripNoiseHistory(JSON.parse(saved)));
+    } catch {
+      setHistory([]);
+    }
+  }, [historyStorageKey]);
+
+  useEffect(() => {
+    localStorage.setItem(historyStorageKey, JSON.stringify(history));
+  }, [history, historyStorageKey]);
 
   // Do not call getUserMedia here — CameraView opens the stream; a second open on startup triggers MF buffer errors on Windows.
   // Labels stay empty until permission; USB stream then calls refreshDevices again via onUsbStreamReady.

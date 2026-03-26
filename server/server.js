@@ -691,6 +691,10 @@ app.post('/api/ocr-results', async (req, res) => {
       image_height
     } = req.body;
 
+    if (!user_id || typeof user_id !== 'string') {
+      return res.status(400).json({ error: 'user_id is required' });
+    }
+
     const query = `
       INSERT INTO ocr_results (id, user_id, timestamp, detected_text, object_description, confidence, image_url, bounding_box, image_width, image_height)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
@@ -725,13 +729,12 @@ app.get('/api/ocr-results', async (req, res) => {
 
     const limit = parseInt(req.query.limit) || 100;
     const userId = req.query.userId ? String(req.query.userId) : null;
-
-    let query = 'SELECT * FROM ocr_results';
-    const values = [];
-    if (userId) {
-      values.push(userId);
-      query += ` WHERE user_id = $${values.length}`;
+    if (!userId) {
+      return res.status(400).json({ error: 'userId query parameter is required' });
     }
+
+    let query = 'SELECT * FROM ocr_results WHERE user_id = $1';
+    const values = [userId];
     values.push(limit);
     query += ` ORDER BY timestamp DESC LIMIT $${values.length}`;
 
@@ -752,19 +755,14 @@ app.delete('/api/ocr-results/:id', async (req, res) => {
 
     const { id } = req.params;
     const userId = req.query.userId ? String(req.query.userId) : null;
+    if (!userId) {
+      return res.status(400).json({ error: 'userId query parameter is required' });
+    }
 
-    if (userId) {
-      const query = 'DELETE FROM ocr_results WHERE id = $1 AND user_id = $2';
-      const result = await dbClient.query(query, [id, userId]);
-      if (result.rowCount === 0) {
-        return res.status(404).json({ error: 'Not found' });
-      }
-    } else {
-      const query = 'DELETE FROM ocr_results WHERE id = $1';
-      const result = await dbClient.query(query, [id]);
-      if (result.rowCount === 0) {
-        return res.status(404).json({ error: 'Not found' });
-      }
+    const query = 'DELETE FROM ocr_results WHERE id = $1 AND user_id = $2';
+    const result = await dbClient.query(query, [id, userId]);
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Not found' });
     }
 
     res.json({ message: 'OCR result deleted successfully' });
@@ -781,9 +779,10 @@ app.get('/api/export/sql', async (req, res) => {
     }
 
     const userId = req.query.userId ? String(req.query.userId) : null;
-    const result = userId
-      ? await dbClient.query('SELECT * FROM ocr_results WHERE user_id = $1 ORDER BY timestamp DESC', [userId])
-      : await dbClient.query('SELECT * FROM ocr_results ORDER BY timestamp DESC');
+    if (!userId) {
+      return res.status(400).json({ error: 'userId query parameter is required' });
+    }
+    const result = await dbClient.query('SELECT * FROM ocr_results WHERE user_id = $1 ORDER BY timestamp DESC', [userId]);
     const rows = result.rows;
 
     let sql = `-- VisionOCR Hub Database Export\n`;
